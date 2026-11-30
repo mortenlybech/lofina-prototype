@@ -908,9 +908,9 @@ setInterval(()=>{ai=(ai+1)%at.children.length;at.style.transform=`translateY(-${
 
 // prototype-variant: hvid eller grå produktbaggrund — deles med PLP og PDP
 function setBg(v){document.body.classList.toggle("bg-grey",v==="grey");document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bg===v));
-  localStorage.setItem("lofinaBg",v);const u=new URL(location);u.searchParams.set("bg",v);history.replaceState(null,"",u);}
+  sessionStorage.setItem("lofinaBg",v);const u=new URL(location);u.searchParams.set("bg",v);history.replaceState(null,"",u);}
 document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.onclick=()=>setBg(b.dataset.bg));
-setBg(new URLSearchParams(location.search).get("bg")||localStorage.getItem("lofinaBg")||"white");
+setBg(new URLSearchParams(location.search).get("bg")||sessionStorage.getItem("lofinaBg")||"white");
 
 // reveal-on-scroll
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});

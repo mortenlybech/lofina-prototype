@@ -1081,9 +1081,9 @@ document.querySelectorAll(".gallery figure").forEach(f=>{gio.observe(f);
 
 // prototype-variant (hvid/grå) — deles med PLP
 function setBg(v){document.body.classList.toggle("bg-grey",v==="grey");document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bg===v));
-  localStorage.setItem("lofinaBg",v);const u=new URL(location);u.searchParams.set("bg",v);history.replaceState(null,"",u);}
+  sessionStorage.setItem("lofinaBg",v);const u=new URL(location);u.searchParams.set("bg",v);history.replaceState(null,"",u);}
 document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.onclick=()=>setBg(b.dataset.bg));
-setBg(new URLSearchParams(location.search).get("bg")||localStorage.getItem("lofinaBg")||"white");
+setBg(new URLSearchParams(location.search).get("bg")||sessionStorage.getItem("lofinaBg")||"white");
 </script>
 </body>
 </html>
