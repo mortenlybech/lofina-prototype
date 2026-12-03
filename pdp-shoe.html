@@ -659,10 +659,8 @@
   .size-head b{font-weight:400;text-transform:none;letter-spacing:.02em;color:var(--mute)}
   /* "Few left" (eksempel i prototypen) */
   .size-grid button{position:relative}
-  .size-grid button.soldout::after{content:"Sold out";position:absolute;left:0;right:0;bottom:5px;font-size:9px;letter-spacing:.04em;color:#a39d94}
-  .size-grid button.soldout{padding-bottom:10px}
-  .size-grid button.soldout[aria-pressed=true]::after{color:#fff}
   .size-head .few-tag{margin-left:8px;color:var(--sale);text-transform:none;letter-spacing:.02em;font-weight:400}
+  .size-head .few-tag.is-few{color:#9c6c00} /* gul/okker, min. 4.5:1 kontrast på hvid */
   .size-msg{min-height:18px;margin-top:8px;font-size:11px;color:var(--sale)}
 
   .buy{display:grid;grid-template-columns:1fr 48px;gap:2px;margin-top:6px}
@@ -835,7 +833,6 @@
     <aside class="info">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">›</span><a href="footwear.html">Footwear</a><span aria-hidden="true">›</span><a href="shoes.html">Shoes</a></nav>
       <div class="info__title"><h1>Feminine suede shoe with zip</h1></div>
-      <div class="info__colour">Lofina</div>
       <div class="info__price" id="price">DKK 3,299.00</div>
 
       <div class="sizes-head colour-head"><span>Colour: <b id="colourName">Grey suede</b></span></div>
@@ -1235,7 +1232,7 @@ const soldOut=()=>!!size&&!!sizesEl.querySelector(`button[data-size="${size}"].s
 function updateBuy(){const so=soldOut();add.classList.toggle("is-notify",so);
   add.textContent=!size?"Add to bag":so?`Notify me — EU ${size}`:`Add to bag — EU ${size}`;
   const few=!!size&&!!sizesEl.querySelector(`button[data-size="${size}"].few`);
-  document.getElementById("sizeName").textContent=size?`: ${size}`:"";document.getElementById("fewTag").textContent=few?"Few left":"";
+  document.getElementById("sizeName").textContent=size?`: ${size}`:"";const tag=document.getElementById("fewTag");tag.textContent=so?"Sold out":few?"Few left":"";tag.classList.toggle("is-soldout",so);tag.classList.toggle("is-few",few&&!so);
   msg.textContent=so?`EU ${size} is sold out in ${colourName(curSlug).toLowerCase()} — we can email you when it's back.`:"";msg.classList.toggle("is-info",so);
   const sb=document.getElementById("stickyAdd");if(sb)sb.textContent=so?"Notify me":"Add to bag";}
 sizesEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.textContent;
