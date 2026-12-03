@@ -588,6 +588,17 @@
   .cp__tile[aria-current] .cp__img{border-color:var(--ink)}
   @media (hover:hover){.cp__tile:hover .cp__img img{transform:scale(1.04)}.cp__tile:hover .cp__name{text-decoration:underline;text-underline-offset:3px}}
   .cp__name{font-size:11px;letter-spacing:.1em;text-transform:uppercase;line-height:1.4}
+  /* Størrelsesfilter i farvepanelet */
+  .cp__sizes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 28px 10px}
+  .cp__label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+  .cp__sizes button{min-width:40px;height:32px;padding:0 10px;border:1px solid var(--stone);font-size:12px;transition:background .2s,border-color .2s,color .2s}
+  @media (hover:hover){.cp__sizes button:hover{border-color:var(--ink)}}
+  .cp__sizes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .cp__count{padding:6px 28px 18px;font-size:12px;color:var(--mute);min-height:18px}
+  .cp__tile.is-unavailable .cp__img{opacity:.35}
+  .cp__tile.is-unavailable .cp__name{color:var(--mute)}
+  .cp__note{font-size:11px;color:var(--mute);margin-top:-6px}
+  @media (max-width:600px){.cp__sizes{padding:0 20px 10px}.cp__count{padding:6px 20px 14px}}
   @media (max-width:600px){.cp__grid{grid-template-columns:repeat(2,1fr);padding:4px 20px 32px}.cp__head{padding:18px 20px}}
   .sizes-head{display:flex;justify-content:space-between;margin:24px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
   .sizes-head button{text-decoration:underline;text-underline-offset:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
@@ -829,7 +840,9 @@
 <div class="cp-bg" id="cpBg"></div>
 <aside class="cp" id="colourPanel" role="dialog" aria-modal="true" aria-labelledby="cpTitle" aria-hidden="true">
   <div class="cp__head"><h2 id="cpTitle">Select a colour</h2><button class="cp__close" id="cpClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="cp__grid"><button class="cp__tile" data-slug="19420-lofina-stoevle-i-ruskind-med-snoere" aria-current="true"><span class="cp__img"><img src="https://www.lofina.com/shared/51/209/lofina-stoevle-i-ruskind-med-snoere_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Brown suede</span></button><button class="cp__tile" data-slug="18772-lofina-stoevle-i-ruskind-med-snoere"><span class="cp__img"><img src="https://www.lofina.com/shared/48/511/lofina-stoevle-i-ruskind-med-snoere_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Dark brown suede</span></button><button class="cp__tile" data-slug="18773-lofina-stoevle-med-snoere"><span class="cp__img"><img src="https://www.lofina.com/shared/49/16/lofina-stoevle-med-snoere_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Black</span></button></div>
+  <div class="cp__sizes" role="group" aria-label="Show colours available in your size"><span class="cp__label">Your size</span><button data-size="" aria-pressed="true">All</button><button data-size="35" aria-pressed="false">35</button><button data-size="35½" aria-pressed="false">35½</button><button data-size="36" aria-pressed="false">36</button><button data-size="36½" aria-pressed="false">36½</button><button data-size="37" aria-pressed="false">37</button><button data-size="37½" aria-pressed="false">37½</button><button data-size="38" aria-pressed="false">38</button><button data-size="38½" aria-pressed="false">38½</button><button data-size="39" aria-pressed="false">39</button><button data-size="39½" aria-pressed="false">39½</button><button data-size="40" aria-pressed="false">40</button><button data-size="40½" aria-pressed="false">40½</button><button data-size="41" aria-pressed="false">41</button><button data-size="41½" aria-pressed="false">41½</button><button data-size="42" aria-pressed="false">42</button><button data-size="42½" aria-pressed="false">42½</button><button data-size="43" aria-pressed="false">43</button></div>
+  <p class="cp__count" id="cpCount" aria-live="polite"></p>
+  <div class="cp__grid"><button class="cp__tile" data-slug="19420-lofina-stoevle-i-ruskind-med-snoere" aria-current="true"><span class="cp__img"><img src="https://www.lofina.com/shared/51/209/lofina-stoevle-i-ruskind-med-snoere_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Brown suede</span><span class="cp__note"></span></button><button class="cp__tile" data-slug="18772-lofina-stoevle-i-ruskind-med-snoere"><span class="cp__img"><img src="https://www.lofina.com/shared/48/511/lofina-stoevle-i-ruskind-med-snoere_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Dark brown suede</span><span class="cp__note"></span></button><button class="cp__tile" data-slug="18773-lofina-stoevle-med-snoere"><span class="cp__img"><img src="https://www.lofina.com/shared/49/16/lofina-stoevle-med-snoere_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Black</span><span class="cp__note"></span></button></div>
 </aside>
 <div class="proto" role="group" aria-label="Prototype: image background"><span>Variant</span><button data-bg="white" aria-pressed="true"><i style="background:#fff"></i>White</button><button data-bg="grey" aria-pressed="false"><i style="background:#f4f4f4"></i>Grey</button></div>
 
@@ -1081,6 +1094,8 @@ const colourName=s=>(PDP.colours.find(c=>c[0]===s)||[,""])[1];
 const imgSrc=(p,big)=>p.endsWith(".jpg")?p:`https://www.lofina.com/shared/${p}_${big?"780x1040c":"630x912c"}.jpg`;
 function renderSizes(s){const av=PDP.sizes[s]||{};document.querySelectorAll("#sizes button").forEach(b=>{const out=av[b.dataset.size]===0;b.classList.toggle("soldout",out);b.setAttribute("aria-disabled",out);
   if(out&&b.getAttribute("aria-pressed")==="true"){b.setAttribute("aria-pressed","false");size=null;document.getElementById("addToBag").textContent="Add to bag"}});}
+// farvevalg fra brugeren: ny URL = ny side, der åbner i toppen (som ronning.store). Valgt størrelse tages med.
+function goColour(s,z){if(s===curSlug&&!z)return;const u=new URL(location);u.searchParams.set("c",s);if(z)u.searchParams.set("size",z);else u.searchParams.delete("size");location.href=u.toString();}
 function selectColour(s,push=true){if(!PDP.colours.some(c=>c[0]===s))return;curSlug=s;cn.textContent=colourName(s);
   // billeder
   const imgs=s===PDP.base?PDP.baseGallery:(pcardGallery()[s]||[]);const big=s===PDP.base&&PDP.big;
@@ -1095,17 +1110,24 @@ function selectColour(s,push=true){if(!PDP.colours.some(c=>c[0]===s))return;curS
   document.querySelectorAll(".cp__tile").forEach(x=>x.toggleAttribute("aria-current",x.dataset.slug===s));
   if(push){const u=new URL(location);u.searchParams.set("c",s);history.replaceState(null,"",u);}
 }
-document.querySelector(".swatch-row").addEventListener("click",e=>{const b=e.target.closest(".sw");if(b)selectColour(b.dataset.slug)});
+document.querySelector(".swatch-row").addEventListener("click",e=>{const b=e.target.closest(".sw");if(b)goColour(b.dataset.slug,size)});
 // hover på et farvebillede viser navnet (kun med mus)
 document.querySelector(".swatch-row").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const b=e.target.closest(".sw");if(b)cn.textContent=colourName(b.dataset.slug)});
 document.querySelector(".swatch-row").addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;if(e.target.closest(".sw"))cn.textContent=colourName(curSlug)});
 // panel
 (()=>{const panel=document.getElementById("colourPanel"),more=document.getElementById("moreColours");if(!panel)return;
   const open=()=>{document.body.classList.add("cp-open");panel.setAttribute("aria-hidden","false");setTimeout(()=>(panel.querySelector(".cp__tile[aria-current]")||panel.querySelector(".cp__tile")).focus(),60)};
-  const close=()=>{document.body.classList.remove("cp-open");panel.setAttribute("aria-hidden","true");more&&more.focus()};
-  more&&more.addEventListener("click",open);
+  const close=()=>{document.body.classList.remove("cp-open");panel.setAttribute("aria-hidden","true");more&&more.focus({preventScroll:true})};
+  // størrelsesfilter: vis hvilke farver der findes i den valgte størrelse
+  let cpSize="";
+  const filter=z=>{cpSize=z;panel.querySelectorAll(".cp__sizes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.size===z));
+    let n=0;panel.querySelectorAll(".cp__tile").forEach(t=>{const av=PDP.sizes[t.dataset.slug]||{};const ok=!z||av[z]!==0;if(ok)n++;
+      t.classList.toggle("is-unavailable",!ok);t.querySelector(".cp__note").textContent=ok?"":`Sold out in EU ${z}`;});
+    document.getElementById("cpCount").textContent=z?`${n} of ${PDP.colours.length} colours available in EU ${z}`:`${PDP.colours.length} colours`;};
+  panel.querySelector(".cp__sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(b)filter(b.dataset.size)});
+  more&&more.addEventListener("click",()=>{filter(size||cpSize);open()}); // har man valgt størrelse på PDP'en, er den valgt i panelet
   document.getElementById("cpClose").onclick=close;document.getElementById("cpBg").onclick=close;
-  panel.addEventListener("click",e=>{const t=e.target.closest(".cp__tile");if(t){selectColour(t.dataset.slug);setTimeout(close,180)}});
+  panel.addEventListener("click",e=>{const t=e.target.closest(".cp__tile");if(!t)return;goColour(t.dataset.slug,cpSize||size)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("cp-open"))close()});
 })();
 
@@ -1156,7 +1178,8 @@ gal.addEventListener("mouseout",e=>{const f=e.target.closest("figure");if(f&&!f.
 
 
 // åbnes PDP'en fra et bestemt farvekort (?c=slug), vises den farve
-(()=>{const c=new URLSearchParams(location.search).get("c");if(c&&c!==PDP.base)selectColour(c,false);else renderSizes(PDP.base);})();
+(()=>{const q=new URLSearchParams(location.search),c=q.get("c"),z=q.get("size");if(c&&c!==PDP.base)selectColour(c,false);else renderSizes(PDP.base);
+  if(z){const b=document.querySelector(`#sizes button[data-size="${z}"]`);if(b&&!b.classList.contains("soldout"))setTimeout(()=>b.click());}})();
 // "Last viewed": vis tidligere sete (uden dette produkt), og gem dette produkt til næste gang
 lvRender(curSlug);lvAdd(curSlug);
 
