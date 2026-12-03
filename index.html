@@ -388,6 +388,15 @@
   /* Mobil/touch: ingen størrelses-panel på produktkortene (det dukker ellers op, når man rører kortet under scroll) */
   @media (hover:none){.pcard__sizes{display:none}}
   .grid .pcard__frame{touch-action:pan-y pinch-zoom} /* vandrette swipes håndteres af billed-slideren */
+  /* Last viewed: række med første produktbillede, ingen tekst */
+  .lastviewed{padding:72px 0 0}
+  .lastviewed h2{padding:0 var(--pad) 20px;font-family:var(--serif);font-weight:600;font-size:clamp(20px,2vw,26px);line-height:1.1;letter-spacing:4px;text-transform:uppercase}
+  .lv__row{display:flex;gap:0;overflow-x:auto;padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x proximity}
+  .lv__row::-webkit-scrollbar{display:none}
+  .lv__item{flex:0 0 clamp(120px,11vw,180px);aspect-ratio:630/912;background:#fff;overflow:hidden;scroll-snap-align:start}
+  body.bg-grey .lv__item{background:#f4f4f4}
+  .lv__item img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:transform .6s cubic-bezier(.19,1,.22,1)}
+  @media (hover:hover){.lv__item:hover img{transform:scale(1.04)}}
 </style>
 </head>
 <body>
@@ -708,7 +717,7 @@ const fmt = n => "DKK " + n.toLocaleString("en-GB",{minimumFractionDigits:2});
 const card = ([brand,name,slug,i1,i2,price,before,badge],i) => {
   const pct = before ? Math.round((1-price/before)*100) : 0;
   const t = badge==="sale" ? `<span class="pcard__tag pcard__tag--sale">Sale</span>` : badge ? `<span class="pcard__tag">${badge}</span>` : "";
-  return `<article class="pcard" style="--i:${i}">
+  return `<article class="pcard" data-slug="${slug}" style="--i:${i}">
     <div class="pcard__frame"><a class="pcard__media" href="${URL_(slug)}">
       ${t}
       ${pcardSlides(slug,i1,i2,`${brand} – ${name}`)}
@@ -862,6 +871,17 @@ document.addEventListener("click",e=>{const b=e.target.closest(".pcard__col");if
     if(e.target.closest(".pcard__col,.pcard__nav,.pcard__fav,button"))return; // knapper inde i kort håndterer selv trykket
     e.preventDefault();location.href=a.href;},{passive:false});
 })();
+
+// "Last viewed": senest sete produkter (gemmes i browseren). Vises kun som første produktbillede
+const LV_KEY="lofinaViewed";
+function lvGet(){try{return JSON.parse(localStorage.getItem(LV_KEY)||"[]")}catch(e){return []}}
+function lvAdd(slug){if(!slug||!pcardGallery()[slug])return;const l=lvGet().filter(s=>s!==slug);l.unshift(slug);localStorage.setItem(LV_KEY,JSON.stringify(l.slice(0,12)));}
+function lvRender(exclude){const sec=document.getElementById("lastViewed");if(!sec)return;
+  const items=lvGet().filter(s=>s!==exclude&&pcardGallery()[s]).slice(0,10);
+  sec.hidden=!items.length;
+  sec.querySelector(".lv__row").innerHTML=items.map(s=>`<a class="lv__item" href="${pdpUrl(s)}" aria-label="${pcardColourName(s)||"Product"}"><img src="${pcardSrc(pcardGallery()[s][0])}" alt="" loading="lazy"></a>`).join("");}
+// klik på et produktkort gemmer produktet (den farve, der er valgt på kortet)
+document.addEventListener("click",e=>{const a=e.target.closest(".pcard a");if(!a)return;const c=a.closest(".pcard"),act=c.querySelector(".pcard__col.is-active");lvAdd(act?act.dataset.slug:c.dataset.slug);},true);
 
 // header: følg announcement-bar op, bliv hvid når man scroller
 const hdr=document.querySelector("header");

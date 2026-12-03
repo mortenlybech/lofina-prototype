@@ -388,6 +388,15 @@
   /* Mobil/touch: ingen størrelses-panel på produktkortene (det dukker ellers op, når man rører kortet under scroll) */
   @media (hover:none){.pcard__sizes{display:none}}
   .grid .pcard__frame{touch-action:pan-y pinch-zoom} /* vandrette swipes håndteres af billed-slideren */
+  /* Last viewed: række med første produktbillede, ingen tekst */
+  .lastviewed{padding:72px 0 0}
+  .lastviewed h2{padding:0 var(--pad) 20px;font-family:var(--serif);font-weight:600;font-size:clamp(20px,2vw,26px);line-height:1.1;letter-spacing:4px;text-transform:uppercase}
+  .lv__row{display:flex;gap:0;overflow-x:auto;padding:0 var(--pad);scrollbar-width:none;scroll-snap-type:x proximity}
+  .lv__row::-webkit-scrollbar{display:none}
+  .lv__item{flex:0 0 clamp(120px,11vw,180px);aspect-ratio:630/912;background:#fff;overflow:hidden;scroll-snap-align:start}
+  body.bg-grey .lv__item{background:#f4f4f4}
+  .lv__item img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:transform .6s cubic-bezier(.19,1,.22,1)}
+  @media (hover:hover){.lv__item:hover img{transform:scale(1.04)}}
 
   /* =========================================================
      PLP — produktliste (inspireret af lagunecph.com/collections/stovler)
@@ -799,6 +808,8 @@
     <h2>You may also like</h2>
     <div class="grid" id="related"></div>
   </section>
+  <section class="lastviewed" id="lastViewed" hidden><h2>Last viewed</h2><div class="lv__row"></div></section>
+
 
   <!-- USP -->
   <section class="usp">
@@ -983,6 +994,17 @@ document.addEventListener("click",e=>{const b=e.target.closest(".pcard__col");if
     e.preventDefault();location.href=a.href;},{passive:false});
 })();
 
+// "Last viewed": senest sete produkter (gemmes i browseren). Vises kun som første produktbillede
+const LV_KEY="lofinaViewed";
+function lvGet(){try{return JSON.parse(localStorage.getItem(LV_KEY)||"[]")}catch(e){return []}}
+function lvAdd(slug){if(!slug||!pcardGallery()[slug])return;const l=lvGet().filter(s=>s!==slug);l.unshift(slug);localStorage.setItem(LV_KEY,JSON.stringify(l.slice(0,12)));}
+function lvRender(exclude){const sec=document.getElementById("lastViewed");if(!sec)return;
+  const items=lvGet().filter(s=>s!==exclude&&pcardGallery()[s]).slice(0,10);
+  sec.hidden=!items.length;
+  sec.querySelector(".lv__row").innerHTML=items.map(s=>`<a class="lv__item" href="${pdpUrl(s)}" aria-label="${pcardColourName(s)||"Product"}"><img src="${pcardSrc(pcardGallery()[s][0])}" alt="" loading="lazy"></a>`).join("");}
+// klik på et produktkort gemmer produktet (den farve, der er valgt på kortet)
+document.addEventListener("click",e=>{const a=e.target.closest(".pcard a");if(!a)return;const c=a.closest(".pcard"),act=c.querySelector(".pcard__col.is-active");lvAdd(act?act.dataset.slug:c.dataset.slug);},true);
+
 // døde links i prototypen gør ingenting
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#"]');if(a)e.preventDefault()});
 
@@ -1037,7 +1059,7 @@ const IMG = p => `https://www.lofina.com/shared/${p}_630x912c.jpg`;
 const fmt = n => "DKK " + n.toLocaleString("en-GB",{minimumFractionDigits:2});
 const RELATED = [["19459-lofina-stoevle-med-snoere-og-lynlaas","Boot with laces and zip","51/286/lofina-stoevle-med-snoere-og-lynlaas","51/288/lofina-stoevle-med-snoere-og-lynlaas",1799.0,2899.0,[],["#AEA48A"],null],["19418-lofina-stoevle-med-snoere-og-lynlaas","Boot with laces and zip","51/405/lofina-stoevle-med-snoere-og-lynlaas","51/407/lofina-stoevle-med-snoere-og-lynlaas",2699.0,null,[],["#BD4419"],null],["19414-lofina-stoevle-i-ruskind-med-snoere-og-lynlaas","Suede boot with laces and zip","51/190/lofina-stoevle-i-ruskind-med-snoere-og-lynlaas","51/192/lofina-stoevle-i-ruskind-med-snoere-og-lynlaas",2699.0,null,[],["#333300"],null],["19412-lofina-straekskindsstoevle-i-ruskind-med-lynlaas","Stretch suede boot with zip","51/149/lofina-straekskindsstoevle-i-ruskind-med-lynlaas","51/151/lofina-straekskindsstoevle-i-ruskind-med-lynlaas",2899.0,null,[],["#333300","#000000"],null]];
 document.getElementById("related").innerHTML = RELATED.map(([slug,name,i1,i2,price,before,sizes,cols],i)=>`
-  <article class="pcard" style="--i:${i}">
+  <article class="pcard" data-slug="${slug}" style="--i:${i}">
     <div class="pcard__frame"><a class="pcard__media" href="${pdpUrl(slug)}">
       ${before?'<span class="pcard__tag pcard__tag--sale">Sale</span>':''}
       ${pcardSlides(slug,i1,i2,`Lofina – ${name}`)}
@@ -1135,6 +1157,8 @@ gal.addEventListener("mouseout",e=>{const f=e.target.closest("figure");if(f&&!f.
 
 // åbnes PDP'en fra et bestemt farvekort (?c=slug), vises den farve
 (()=>{const c=new URLSearchParams(location.search).get("c");if(c&&c!==PDP.base)selectColour(c,false);else renderSizes(PDP.base);})();
+// "Last viewed": vis tidligere sete (uden dette produkt), og gem dette produkt til næste gang
+lvRender(curSlug);lvAdd(curSlug);
 
 // prototype-variant (hvid/grå) — deles med PLP
 function setBg(v){document.body.classList.toggle("bg-grey",v==="grey");document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bg===v));
