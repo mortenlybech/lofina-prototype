@@ -271,12 +271,12 @@
 
   /* ---------- Statement ---------- */
   /* ---------- Om Lofina ---------- */
-  .story{position:relative;overflow:hidden;background:#fff;padding:clamp(140px,22vw,300px) var(--pad) 0;text-align:center}
+  .story{position:relative;overflow:hidden;background:#fff;padding:clamp(64px,11vw,160px) var(--pad) 0;text-align:center}
   .story__copy{position:relative;max-width:720px;margin:0 auto;background:#fff;padding:6px 0}
   .story__copy p{font-family:var(--serif);font-weight:300;font-size:clamp(20px,1.9vw,26px);line-height:1.3}
   .story__copy a{display:inline-block;margin-top:18px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
   /* Stort ord i samme størrelse som oprindeligt, beskåret i bunden; glider langsomt sidelæns */
-  .story__word{position:relative;margin:clamp(90px,12vw,160px) calc(-1 * var(--pad)) 0;height:clamp(110px,15vw,230px);overflow:hidden} /* går helt ud til sidens kant */
+  .story__word{position:relative;margin:clamp(48px,7vw,100px) calc(-1 * var(--pad)) 0;height:clamp(110px,15vw,230px);overflow:hidden} /* går helt ud til sidens kant */
   .story__word span{position:absolute;left:50%;top:0;white-space:nowrap;font-family:var(--serif);font-weight:300;font-size:clamp(150px,21vw,330px);line-height:.9;letter-spacing:-.02em;transform:translateX(calc(-50% + var(--drift,0px)));will-change:transform}
   .statement{padding:110px var(--pad);text-align:center}
   .statement p.big{font-family:var(--serif);font-size:clamp(36px,5vw,72px);line-height:1.05;max-width:16ch;margin:16px auto 26px}
@@ -821,7 +821,7 @@ function pcardDots(n,active){return n>1?`<span class="pcard__dots" aria-hidden="
 function pcardSetDots(frame,i){frame.querySelectorAll(".pcard__dots i").forEach((d,k)=>d.classList.toggle("on",k===i));}
 function pcardNav(){return `<button class="pcard__nav pcard__nav--prev" aria-label="Previous image"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button><button class="pcard__nav pcard__nav--next" aria-label="Next image"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button></div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest(".pcard__nav");if(!b)return;e.preventDefault();
-  const tr=b.closest(".pcard__frame").querySelector(".pcard__track"),n=tr.children.length;let i=+(tr.dataset.i||0);
+  const tr=b.closest(".pcard__frame").querySelector(".pcard__track"),n=tr.children.length;let i=+(tr.dataset.i||0);tr.style.transition="";
   i=b.classList.contains("pcard__nav--next")?(i+1)%n:(i-1+n)%n; // fra sidste billede ruller den tilbage til det første
   tr.dataset.i=i;tr.style.transform=`translateX(-${i*100}%)`;pcardSetDots(b.closest(".pcard__frame"),i);});
 // hent de skjulte billeder når man holder musen over kortet, så de er klar
@@ -890,18 +890,23 @@ document.addEventListener("click",e=>{const b=e.target.closest(".pcard__col");if
 
 // mobil: swipe på produktbilledet skifter billede (pilene er skjult på touch) — kun i produktlister, ikke karuseller.
 // Retningen låses ved første bevægelse: vandret = billederne følger fingeren og siden scroller ikke op/ned.
-(()=>{let x0=null,y0=null,fr=null,tr=null,axis=null,dx=0;
+(()=>{let x0=null,y0=null,fr=null,tr=null,axis=null,dx=0,t0=0;
   document.addEventListener("touchstart",e=>{fr=e.target.closest(".pcard__frame");if(fr&&fr.closest(".rail"))fr=null; // ikke i karuseller: dér swiper man mellem produkter
-    if(!fr)return;tr=fr.querySelector(".pcard__track");x0=e.touches[0].clientX;y0=e.touches[0].clientY;axis=null;dx=0},{passive:true});
+    if(!fr)return;tr=fr.querySelector(".pcard__track");x0=e.touches[0].clientX;y0=e.touches[0].clientY;axis=null;dx=0;t0=Date.now()},{passive:true});
   document.addEventListener("touchmove",e=>{if(!fr||x0===null)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
     if(!axis&&(Math.abs(mx)>6||Math.abs(my)>6))axis=Math.abs(mx)>Math.abs(my)?"x":"y";
     if(axis!=="x")return;
     e.preventDefault(); // lås lodret scroll, mens man swiper i billederne
-    dx=mx;const i=+(tr.dataset.i||0);tr.style.transition="none";tr.style.transform=`translateX(calc(${-i*100}% + ${dx}px))`;},{passive:false});
+    dx=mx;const i=+(tr.dataset.i||0),n=tr.children.length;
+    const edge=(i===0&&dx>0)||(i===n-1&&dx<0); // modstand ved første/sidste billede
+    tr.style.transition="none";tr.style.transform=`translateX(calc(${-i*100}% + ${edge?dx*.35:dx}px))`;},{passive:false});
   document.addEventListener("touchend",()=>{if(!fr||x0===null)return;
-    if(axis==="x"){tr.style.transition="";const i=+(tr.dataset.i||0);
-      if(Math.abs(dx)>40){const b=fr.querySelector(dx<0?".pcard__nav--next":".pcard__nav--prev");b&&b.click();}
-      else tr.style.transform=`translateX(-${i*100}%)`;
+    if(axis==="x"){const n=tr.children.length,i=+(tr.dataset.i||0),v=Math.abs(dx)/Math.max(1,Date.now()-t0);
+      let j=i;if(Math.abs(dx)>40||(Math.abs(dx)>12&&v>.35))j=dx<0?i+1:i-1; // også et hurtigt flick tæller
+      if(j<0)j=0; // før første billede: fjedrer tilbage
+      const rewind=j>=n;if(rewind)j=0; // efter sidste billede: ruller synligt tilbage til start
+      tr.offsetWidth;tr.style.transition=rewind?"transform .9s cubic-bezier(.65,0,.35,1)":"transform .45s cubic-bezier(.22,.61,.36,1)";
+      tr.dataset.i=j;tr.style.transform=`translateX(-${j*100}%)`;pcardSetDots(fr,j);
       fr.dataset.swiped=Date.now();}
     x0=null;fr=null;tr=null;axis=null},{passive:true});
   // et swipe må ikke samtidig åbne produktet
