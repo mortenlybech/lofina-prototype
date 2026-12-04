@@ -341,11 +341,6 @@
   }
 
   /* Prototype-skifter (hvid/grå produktbaggrund) — deles med PLP og PDP */
-  .proto{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid var(--stone);box-shadow:0 6px 24px rgba(0,0,0,.1);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-  .proto span{padding:0 8px;color:var(--mute)}
-  .proto button{height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-  .proto button i{width:12px;height:12px;border:1px solid rgba(0,0,0,.2)}
-  .proto button[aria-pressed=true]{background:var(--ink);color:#fff}
 
   /* Land/sprog-vælger */
   .locale-bg{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
@@ -400,6 +395,40 @@
   /* Åbent sidepanel/boks: siden bagved kan ikke scrolle */
   body.cp-open,body.filters-open,body.locale-open,body.nt-open,body.lb-open{overflow:hidden}
   .cp,.drawer,.cp__grid,.drawer__body{overscroll-behavior:contain}
+  /* ---------- Mobil-header og mobilmenu ---------- */
+  .search--m{display:none}
+  @media (max-width:860px){
+    .search--m{display:block}
+    .bar__right .locale-btn,.bar__right .search,.bar__right a[aria-label=Account]{display:none}
+    .bar__right a[aria-label=Favourites]{display:block!important}
+  }
+  .mm-bg{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
+  .mm{position:fixed;top:0;bottom:0;left:0;z-index:98;width:min(380px,88%);background:#fff;color:var(--ink);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .5s cubic-bezier(.19,1,.22,1);overscroll-behavior:contain}
+  body.mm-open .mm-bg{opacity:1;visibility:visible;transition:opacity .3s}
+  body.mm-open .mm{transform:none}
+  body.mm-open{overflow:hidden}
+  .mm__head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--stone);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .mm__close{width:40px;height:40px;display:grid;place-items:center;margin-right:-10px}
+  .mm__nav{flex:1;overflow:auto;padding:8px 20px}
+  .mm__nav>a,.mm__nav summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--stone);font-size:13px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;list-style:none}
+  .mm__nav summary::-webkit-details-marker{display:none}
+  .mm__nav summary::after{content:"+";font-size:16px}
+  .mm__nav details[open] summary::after{content:"–"}
+  .mm__nav ul{list-style:none;padding:6px 0 10px;border-bottom:1px solid var(--stone)}
+  .mm__nav li a{display:block;padding:9px 0 9px 12px;font-size:13px}
+  .mm__sale{color:var(--sale)}
+  .mm__foot{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--stone);display:flex;flex-direction:column;gap:4px}
+  .mm__foot a,.mm__foot button{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:13px;text-align:left}
+  .mm__foot .icon{width:20px;height:20px}
+  /* Mobil-hero som attode.dk: 4:5-format og centreret tekst i den nederste del */
+  @media (max-width:600px){
+    .hero{min-height:0;aspect-ratio:4/5;justify-content:center}
+    .hero__copy{align-items:center;text-align:center;padding:0 20px 36px;gap:10px;max-width:none;width:100%}
+    .hero h1{font-size:26px;letter-spacing:.06em;white-space:normal}
+    .hero__offer{max-width:none;font-size:13px}
+    .hero__ctas{justify-content:center}
+    .hero .btn{height:42px;padding:0 22px}
+  }
 
   /* =========================================================
      PLP — produktliste (inspireret af lagunecph.com/collections/stovler)
@@ -530,11 +559,6 @@
   body.bg-grey .pcard__sizes{background:rgba(244,244,244,.95)}
 
   /* Prototype-skifter */
-  .proto{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:4px;padding:4px;background:#fff;border:1px solid var(--stone);box-shadow:0 6px 24px rgba(0,0,0,.1);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-  .proto span{padding:0 8px;color:var(--mute)}
-  .proto button{height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-  .proto button i{width:12px;height:12px;border:1px solid rgba(0,0,0,.2)}
-  .proto button[aria-pressed=true]{background:var(--ink);color:#fff}
 
   /* =========================================================
      PDP — inspireret af acnestudios.com: alle billeder stablet
@@ -703,7 +727,6 @@
     .sticky-buy__info b{font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .sticky-buy__info span{color:var(--mute)}
     .sticky-buy .add{height:48px;padding:0 34px;background:var(--ink);color:#fff;flex:none;transition:opacity .2s} /* samme som de andre knapper */
-    body.sticky-buy-on .proto{bottom:76px}
   }
   .crumbs--mobile{display:none}
   @media (max-width:860px){
@@ -737,7 +760,8 @@
 <header>
   <div class="bar">
     <div class="bar__left">
-      <button class="burger" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+      <button class="burger" aria-label="Menu" aria-controls="mmenu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+      <button class="search search--m" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
       <nav class="main" aria-label="Main menu">
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-fodtoej" data-href="footwear.html">Footwear</button>
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-toej">Clothing</button>
@@ -806,6 +830,23 @@
   </div>
 </header>
 
+<!-- Mobilmenu: navigation + login og land/sprog (som ikke står i headeren på mobil) -->
+<div class="mm-bg" id="mmBg"></div>
+<aside class="mm" id="mmenu" aria-label="Menu" aria-hidden="true">
+  <div class="mm__head"><span>Menu</span><button class="mm__close" id="mmClose" aria-label="Close menu"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="mm__nav" aria-label="Mobile menu">
+    <details><summary>Footwear</summary><ul><li><a href="footwear.html">View all</a></li><li><a href="boots.html">Boots</a></li><li><a href="tall-boots.html">Tall boots</a></li><li><a href="stretch-boots.html">Stretch boots</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sneakers.html">Sneakers</a></li><li><a href="ballerinas.html">Ballerinas</a></li><li><a href="sandals.html">Sandals</a></li><li><a href="slippers.html">Slippers</a></li><li><a href="high-heels.html">High heels</a></li></ul></details>
+    <a href="footwear.html">Clothing</a>
+    <a href="footwear.html">Accessories</a>
+    <a href="footwear.html">New in</a>
+    <a href="boots.html">Bestsellers</a>
+    <a href="footwear.html" class="mm__sale">Sale</a>
+  </nav>
+  <div class="mm__foot">
+    <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Log in / Create account</a>
+    <button id="mmLocale"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="mmLocaleLabel">Denmark (DKK) · English</span></button>
+  </div>
+</aside>
 <!-- Land og sprog (som lesdeux.dk) -->
 <div class="locale-bg" id="localeBg"></div>
 <div class="locale" id="locale" role="dialog" aria-modal="true" aria-labelledby="localeTitle" aria-hidden="true">
@@ -918,7 +959,6 @@
   <p class="cp__count" id="cpCount" aria-live="polite"></p>
   <div class="cp__grid"><button class="cp__tile" data-slug="19465-lofina-feminin-sko-i-ruskind-med-lynlaas" aria-current="true"><span class="cp__img"><img src="https://www.lofina.com/shared/51/388/lofina-feminin-sko-i-ruskind-med-lynlaas_630x912c.jpg" alt="" loading="lazy"></span><span class="cp__name">Grey suede</span><span class="cp__note"></span></button></div>
 </aside>
-<div class="proto" role="group" aria-label="Prototype: image background"><span>Variant</span><button data-bg="white" aria-pressed="true"><i style="background:#fff"></i>White</button><button data-bg="grey" aria-pressed="false"><i style="background:#f4f4f4"></i>Grey</button></div>
 
 <footer>
   <!-- Footer i stil med sonofatailor.com: stor serif-overskrift, tynde linjer, små versal-links og et kæmpe ordmærke -->
@@ -1092,6 +1132,17 @@ function lvRender(exclude){const sec=document.getElementById("lastViewed");if(!s
   sec.querySelector(".lv__row").innerHTML=items.map(s=>`<a class="lv__item" href="${pdpUrl(s)}" aria-label="${pcardColourName(s)||"Product"}"><img src="${pcardSrc(pcardGallery()[s][0])}" alt="" loading="lazy"></a>`).join("");}
 // klik på et produktkort gemmer produktet (den farve, der er valgt på kortet)
 document.addEventListener("click",e=>{const a=e.target.closest(".pcard a");if(!a)return;const c=a.closest(".pcard"),act=c.querySelector(".pcard__col.is-active");lvAdd(act?act.dataset.slug:c.dataset.slug);},true);
+
+// mobilmenu: burger åbner; land/sprog og login ligger her på mobil
+(()=>{const mm=document.getElementById("mmenu"),burger=document.querySelector(".burger");if(!mm||!burger)return;
+  const label=()=>{try{const l=JSON.parse(localStorage.getItem("lofinaLocale")||"{}");const c=document.querySelector(`#localeCountry option[value="${l.country||"DK"}"]`),g=document.querySelector(`#localeLang option[value="${l.lang||"en"}"]`);
+    document.getElementById("mmLocaleLabel").textContent=`${c?c.textContent:"Denmark (DKK)"} · ${g?g.textContent:"English"}`}catch(e){}};
+  const open=()=>{label();document.body.classList.add("mm-open");mm.setAttribute("aria-hidden","false");burger.setAttribute("aria-expanded","true");setTimeout(()=>document.getElementById("mmClose").focus(),60)};
+  const close=()=>{document.body.classList.remove("mm-open");mm.setAttribute("aria-hidden","true");burger.setAttribute("aria-expanded","false")};
+  burger.addEventListener("click",open);document.getElementById("mmClose").onclick=close;document.getElementById("mmBg").onclick=close;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("mm-open"))close()});
+  document.getElementById("mmLocale").onclick=()=>{close();document.querySelector(".locale-btn").click()};
+})();
 
 // døde links i prototypen gør ingenting
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#"]');if(a)e.preventDefault()});
@@ -1299,11 +1350,8 @@ const gal=document.getElementById("gallery");
 // "Last viewed": vis tidligere sete (uden dette produkt), og gem dette produkt til næste gang
 lvRender(curSlug);lvAdd(curSlug);
 
-// prototype-variant (hvid/grå) — deles med PLP
-function setBg(v){document.body.classList.toggle("bg-grey",v==="grey");document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bg===v));
-  sessionStorage.setItem("lofinaBg",v);const u=new URL(location);u.searchParams.set("bg",v);history.replaceState(null,"",u);}
-document.querySelectorAll(".proto button[data-bg]").forEach(b=>b.onclick=()=>setBg(b.dataset.bg));
-setBg(new URLSearchParams(location.search).get("bg")||sessionStorage.getItem("lofinaBg")||"grey");
+// produktbilleder vises altid på grå baggrund
+document.body.classList.add("bg-grey");
 </script>
 </body>
 </html>
