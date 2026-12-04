@@ -622,6 +622,7 @@
   /* Fuldskærms-galleri */
   .lb{position:fixed;inset:0;z-index:120;background:#fff;display:grid;grid-template-rows:1fr auto;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
   body.bg-grey .lb{background:#f4f4f4}
+  body.bg-grey .lb__track{background:#f4f4f4} /* sporet er sit eget lag: multiply skal have den grå bund inde i laget */
   body.lb-open .lb{opacity:1;visibility:visible;transition:opacity .3s}
   body.lb-open{overflow:hidden}
   /* Tæller og luk-knap ligger oven på billedet, så billedet går helt til toppen */
@@ -630,12 +631,13 @@
   .lb__count{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
   .lb__close{width:44px;height:44px;display:grid;place-items:center;background:#fff;transition:background .2s,color .2s} /* hvid firkant som pilene */
   @media (hover:hover){.lb__close:hover{background:var(--ink);color:#fff}}
-  .lb__stage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 72px}
-  .lb__stage{overflow:hidden}
-  .lb__stage img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply;cursor:zoom-in;transform-origin:var(--ox,50%) var(--oy,50%);transition:opacity .25s,transform .45s cubic-bezier(.19,1,.22,1)}
-  .lb__stage img.zoomed{transform:scale(2.4);cursor:zoom-out} /* klik zoomer ind dér, hvor man klikker */
-  .lb__stage img.zoomed.panning{transition:opacity .25s}
-  .lb__nav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;background:#fff}
+  .lb__stage{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom}
+  .lb__track{position:absolute;inset:0;display:flex;will-change:transform} /* alle billeder på række: swipe glider mellem dem */
+  .lb__slide{flex:0 0 100%;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 72px;overflow:hidden}
+  .lb__slide img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply;cursor:zoom-in;transform-origin:var(--ox,50%) var(--oy,50%);transition:opacity .25s,transform .45s cubic-bezier(.19,1,.22,1)}
+  .lb__slide img.zoomed{transform:scale(2.4);cursor:zoom-out} /* klik zoomer ind dér, hvor man klikker */
+  .lb__slide img.zoomed.panning{transition:opacity .25s}
+  .lb__nav{position:absolute;z-index:2;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;background:#fff}
   .lb__nav svg{width:16px;height:16px;stroke:var(--ink);stroke-width:1.5;fill:none}
   .lb__nav--prev{left:var(--pad)}.lb__nav--next{right:var(--pad)}
   @media (hover:hover){.lb__nav:hover{background:var(--ink)}.lb__nav:hover svg{stroke:#fff}}
@@ -646,7 +648,7 @@
   .lb__thumbs button img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
   .lb__thumbs button[aria-current]{opacity:1;border-color:var(--ink)}
   @media (hover:hover){.lb__thumbs button:hover{opacity:1}}
-  @media (max-width:600px){.lb__stage{padding:0 8px}.lb__nav{display:none}.lb__thumbs{justify-content:flex-start}}
+  @media (max-width:600px){.lb__slide{padding:0 8px}.lb__nav{display:none}.lb__thumbs{justify-content:flex-start}}
   /* Farvepanel fra højre (som ronning.store) */
   .cp-bg{position:fixed;inset:0;z-index:90;background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s linear .35s}
   .cp{position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(560px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .55s cubic-bezier(.19,1,.22,1);box-shadow:-20px 0 60px rgba(0,0,0,.06)}
@@ -950,7 +952,7 @@
   <div class="lb__top"><span class="lb__count" id="lbCount"></span><button class="lb__close" id="lbClose" aria-label="Close gallery"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="lb__stage" id="lbStage">
     <button class="lb__nav lb__nav--prev" id="lbPrev" aria-label="Previous image"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-    <img id="lbImg" alt="">
+    <div class="lb__track" id="lbTrack"></div>
     <button class="lb__nav lb__nav--next" id="lbNext" aria-label="Next image"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
   </div>
   <div class="lb__thumbs" id="lbThumbs" role="group" aria-label="Thumbnails"></div>
@@ -1318,26 +1320,43 @@ const gio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.tar
 document.querySelectorAll(".gallery figure").forEach(f=>gio.observe(f));
 const gal=document.getElementById("gallery");
 // klik på et billede åbner fuldskærms-galleriet med thumbnails i bunden
-(()=>{const lb=document.getElementById("lightbox"),img=document.getElementById("lbImg"),th=document.getElementById("lbThumbs"),cnt=document.getElementById("lbCount");
+(()=>{const lb=document.getElementById("lightbox"),stage=document.getElementById("lbStage"),track=document.getElementById("lbTrack"),th=document.getElementById("lbThumbs"),cnt=document.getElementById("lbCount");
   let srcs=[],i=0,lastFocus=null;
-  const show=n=>{i=(n+srcs.length)%srcs.length;img.classList.remove("zoomed","panning");img.src=srcs[i];img.alt=`Image ${i+1} of ${srcs.length}`;cnt.textContent=`${i+1} / ${srcs.length}`;
+  const cur=()=>track.children[i]&&track.children[i].querySelector("img");
+  const EASE="transform .45s cubic-bezier(.22,.61,.36,1)",REWIND="transform .9s cubic-bezier(.65,0,.35,1)";
+  // anim: "none" ved åbning, ellers glider billedet; går man forbi enden, ruller det synligt hele vejen tilbage
+  const show=(n,anim)=>{const len=srcs.length,wrap=n>=len||n<0;i=(n+len)%len;
+    track.querySelectorAll("img").forEach(x=>x.classList.remove("zoomed","panning"));
+    track.offsetWidth;track.style.transition=anim==="none"?"none":wrap?REWIND:EASE;track.style.transform=`translateX(-${i*100}%)`;
+    cnt.textContent=`${i+1} / ${len}`;
     th.querySelectorAll("button").forEach((b,k)=>b.toggleAttribute("aria-current",k===i));th.children[i]&&th.children[i].scrollIntoView({block:"nearest",inline:"center"});};
   const open=n=>{srcs=[...gal.querySelectorAll("img")].map(x=>x.currentSrc||x.src);if(!srcs.length)return;lastFocus=document.activeElement;
+    track.innerHTML=srcs.map((s,k)=>`<div class="lb__slide"><img src="${s}" alt="Image ${k+1} of ${srcs.length}"></div>`).join("");
     th.innerHTML=srcs.map((s,k)=>`<button aria-label="Show image ${k+1}"><img src="${s}" alt=""></button>`).join("");
-    document.body.classList.add("lb-open");lb.setAttribute("aria-hidden","false");show(n);document.getElementById("lbClose").focus();};
+    document.body.classList.add("lb-open");lb.setAttribute("aria-hidden","false");show(n,"none");document.getElementById("lbClose").focus();};
   const close=()=>{document.body.classList.remove("lb-open");lb.setAttribute("aria-hidden","true");lastFocus&&lastFocus.focus({preventScroll:true});};
   gal.addEventListener("click",e=>{const f=e.target.closest("figure");if(f)open([...gal.children].indexOf(f))});
   document.getElementById("lbPrev").onclick=()=>show(i-1);document.getElementById("lbNext").onclick=()=>show(i+1);
   document.getElementById("lbClose").onclick=close;
   th.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show([...th.children].indexOf(b))});
   document.addEventListener("keydown",e=>{if(!document.body.classList.contains("lb-open"))return;if(e.key==="Escape")close();if(e.key==="ArrowRight")show(i+1);if(e.key==="ArrowLeft")show(i-1);});
-  // swipe på mobil
   // zoom: klik på billedet zoomer ind på det punkt; flyt musen for at panorere; klik igen zoomer ud
-  const setOrigin=e=>{const r=img.getBoundingClientRect();img.style.setProperty("--ox",((e.clientX-r.left)/r.width*100)+"%");img.style.setProperty("--oy",((e.clientY-r.top)/r.height*100)+"%")};
-  img.addEventListener("click",e=>{if(img.classList.contains("zoomed")){img.classList.remove("zoomed","panning");return;}setOrigin(e);img.classList.add("zoomed");setTimeout(()=>img.classList.add("panning"),450)});
-  img.addEventListener("mousemove",e=>{if(img.classList.contains("panning"))setOrigin(e)});
-  let x0=null;lb.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
-  lb.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40&&!img.classList.contains("zoomed"))show(i+(dx<0?1:-1));x0=null},{passive:true});
+  const setOrigin=(img,e)=>{const r=img.getBoundingClientRect();img.style.setProperty("--ox",((e.clientX-r.left)/r.width*100)+"%");img.style.setProperty("--oy",((e.clientY-r.top)/r.height*100)+"%")};
+  track.addEventListener("click",e=>{const img=e.target.closest("img");if(!img||img!==cur()||swiped)return;
+    if(img.classList.contains("zoomed")){img.classList.remove("zoomed","panning");return;}setOrigin(img,e);img.classList.add("zoomed");setTimeout(()=>img.classList.add("panning"),450)});
+  track.addEventListener("mousemove",e=>{const img=cur();if(img&&img.classList.contains("panning"))setOrigin(img,e)});
+  // swipe på mobil: billedet følger fingeren og glider videre; efter sidste billede ruller det tilbage til første
+  let x0=null,y0=0,t0=0,dx=0,axis=null,swiped=false;
+  stage.addEventListener("touchstart",e=>{if(e.touches.length>1||(cur()&&cur().classList.contains("zoomed"))){x0=null;return;}
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;axis=null;swiped=false},{passive:true});
+  stage.addEventListener("touchmove",e=>{if(x0===null)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
+    if(!axis&&(Math.abs(mx)>6||Math.abs(my)>6))axis=Math.abs(mx)>Math.abs(my)?"x":"y";if(axis!=="x")return;
+    e.preventDefault();dx=mx;const edge=(i===0&&dx>0)||(i===srcs.length-1&&dx<0);
+    track.style.transition="none";track.style.transform=`translateX(calc(${-i*100}% + ${edge?dx*.35:dx}px))`;},{passive:false});
+  stage.addEventListener("touchend",()=>{if(x0===null)return;x0=null;if(axis!=="x")return;swiped=true;setTimeout(()=>swiped=false,400);
+    const v=Math.abs(dx)/Math.max(1,Date.now()-t0);let j=i;if(Math.abs(dx)>40||(Math.abs(dx)>12&&v>.35))j=dx<0?i+1:i-1;
+    if(j<0)j=0; // før første billede: fjedrer tilbage
+    show(j);},{passive:true});
 })();
 
 // mobil: sticky "Add to bag" vises, når den rigtige knap ikke er i viewport
