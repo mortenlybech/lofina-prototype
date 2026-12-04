@@ -195,8 +195,7 @@
   @media (max-width:960px){.brands{grid-template-columns:1fr}}
 
   /* ---------- Produktkort (samme som PLP) ---------- */
-  .pcard{position:relative;display:flex;flex-direction:column;text-align:center;opacity:0;transform:translateY(14px);animation:pcardIn .7s cubic-bezier(.19,1,.22,1) forwards;animation-delay:calc(var(--i,0) * 45ms)}
-  @keyframes pcardIn{to{opacity:1;transform:none}}
+  .pcard{position:relative;display:flex;flex-direction:column;text-align:center}
   .pcard__media{position:relative;display:block;background:#fff;aspect-ratio:630/912;overflow:hidden}
   .pcard__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0;transition:opacity .45s ease,transform 1.2s cubic-bezier(.19,1,.22,1)}
   /* Billed-slider på produktkort: pile i hvide kasser ved hover, går rundt fra sidste til første */
@@ -320,9 +319,7 @@
   }
 
   /* ---------- Reveal ---------- */
-  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
-  .reveal.in{opacity:1;transform:none}
-  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   /* ---------- Mobil-finpudsning ---------- */
   .announce__item{white-space:nowrap;padding:0 12px}
   @media (max-width:600px){
@@ -500,8 +497,7 @@
   @media (max-width:700px){.grid{--cols:2;row-gap:32px;column-gap:8px}.view-toggle{display:none}}
   .grid.cols-3{--cols:3}
 
-  .pcard{position:relative;display:flex;flex-direction:column;text-align:center;opacity:0;transform:translateY(14px);animation:pcardIn .7s cubic-bezier(.19,1,.22,1) forwards;animation-delay:calc(var(--i,0) * 45ms)}
-  @keyframes pcardIn{to{opacity:1;transform:none}}
+  .pcard{position:relative;display:flex;flex-direction:column;text-align:center}
   .pcard__media{position:relative;display:block;background:#fff;aspect-ratio:630/912;overflow:hidden}
   .pcard__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0;transition:opacity .45s ease,transform 1.2s cubic-bezier(.19,1,.22,1)}
   .pcard__tag{position:absolute;top:10px;left:10px;z-index:2;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
