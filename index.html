@@ -240,8 +240,8 @@
   .pcard:hover .pcard__sizes{transform:none}
   .pcard__sizes b{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:4px}
   .pcard__body{padding:16px 8px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
-  .pcard__name{font-size:11px;letter-spacing:.08em;text-transform:uppercase;line-height:1.45;max-width:30ch}
-  .pcard__brand{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  .pcard__name{font-size:13px;letter-spacing:.01em;line-height:1.4;max-width:30ch} /* almindelige bogstaver */
+  .pcard__brand{font-size:12px;letter-spacing:.01em;color:var(--mute)}
   .pcard__price{font-size:12px;letter-spacing:.04em;display:flex;gap:10px;justify-content:center;align-items:baseline;margin-top:2px}
   .pcard__price s{color:var(--mute)}
   .pcard__price .now{color:var(--sale)}
@@ -374,12 +374,13 @@
   ::placeholder{color:var(--mute);opacity:1}
   /* Knaptekst i samme stil som "Learn more": lille versal, let vægt, let spærret */
   body .btn,body .buy .add,body .sticky-buy .add,body .btn-outline,body .drawer__foot button,body .locale__confirm,body .quick{font-size:11px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;text-shadow:none}
-  /* Produktkort (grå variant): titel, farve, pris, farvebilleder — under hinanden, venstrejusteret */
-  body.bg-grey .pcard .pcard__body{grid-template-columns:1fr}
-  body.bg-grey .pcard .pcard__name{order:0}
-  body.bg-grey .pcard .pcard__brand{order:1}
-  body.bg-grey .pcard .pcard__price{order:2;grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:0 8px;text-align:left;margin-top:2px}
-  body.bg-grey .pcard .pcard__colours{order:3}
+  /* Produktkort (grå variant), som representclo.com: titel og farve til venstre, pris til højre — tilbud stables */
+  body.bg-grey .pcard .pcard__body{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  body.bg-grey .pcard .pcard__name{grid-column:1;grid-row:1}
+  body.bg-grey .pcard .pcard__brand{grid-column:1;grid-row:2}
+  body.bg-grey .pcard .pcard__price{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:flex-end;gap:0;text-align:right;margin:0;white-space:nowrap;line-height:1.45}
+  body.bg-grey .pcard .pcard__colours{grid-column:1/-1;grid-row:3}
+  @media (max-width:700px){body.bg-grey .pcard .pcard__body{column-gap:8px;padding-left:8px;padding-right:8px}body.bg-grey .pcard .pcard__price{font-size:11px;letter-spacing:0}}
   /* Mobil/touch: ingen størrelses-panel på produktkortene (det dukker ellers op, når man rører kortet under scroll) */
   @media (hover:none){.pcard__sizes{display:none}}
   .grid .pcard__frame{touch-action:pan-y pinch-zoom} /* vandrette swipes håndteres af billed-slideren */
@@ -396,11 +397,14 @@
   body.cp-open,body.filters-open,body.locale-open,body.nt-open,body.lb-open{overflow:hidden}
   .cp,.drawer,.cp__grid,.drawer__body{overscroll-behavior:contain}
   /* ---------- Mobil-header og mobilmenu ---------- */
-  .search--m{display:none}
+  .search--m,.locale--m{display:none}
   @media (max-width:860px){
-    .search--m{display:block}
-    .bar__right .locale-btn,.bar__right .search,.bar__right a[aria-label=Account]{display:none}
-    .bar__right a[aria-label=Favourites]{display:block!important}
+    /* som representclo.com: menu, søg og sprog til venstre — favoritter, konto og kurv til højre */
+    .search--m,.locale--m{display:block}
+    .bar__right .locale-btn,.bar__right .search{display:none}
+    .bar__right a[aria-label=Favourites]{display:block!important;order:1}
+    .bar__right a[aria-label=Account]{display:block;order:2}
+    .bar__right .cart{order:3}
   }
   .mm-bg{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
   .mm{position:fixed;top:0;bottom:0;left:0;z-index:98;width:min(380px,88%);background:#fff;color:var(--ink);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .5s cubic-bezier(.19,1,.22,1);overscroll-behavior:contain}
@@ -447,6 +451,7 @@
     <div class="bar__left">
       <button class="burger" aria-label="Menu" aria-controls="mmenu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
       <button class="search search--m" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button class="locale--m" aria-label="Choose country and language" onclick="document.querySelector('.locale-btn').click()"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button>
       <nav class="main" aria-label="Main menu">
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-fodtoej" data-href="footwear.html">Footwear</button>
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-toej">Clothing</button>
@@ -571,7 +576,7 @@
   <!-- Om Lofina (stil: sonofatailor.com) — centreret serif-tekst og et stort beskåret ord -->
   <section class="story">
     <div class="story__copy reveal">
-      <p>We make shoes for women who walk. Soft leather and suede, light soles and solid craftsmanship — designed in Odder, Denmark and produced in Europe, so they feel just as good at the end of the day as in the morning.</p>
+      <p>We make shoes for women who walk. Soft leather and suede, light soles and solid craftsmanship — designed in Odder, Denmark and made in Italy, so they feel just as good at the end of the day as in the morning.</p>
       <a href="#">Learn more</a>
     </div>
     <div class="story__word" aria-hidden="true"><span>Craftsmanship</span></div>
@@ -677,7 +682,7 @@
       </form>
     </div>
     <div class="ft__row ft__promise">
-      <p><b>Exceptional quality</b>Produced in Europe in soft leather and suede.</p>
+      <p><b>Exceptional quality</b>Made in Italy in soft leather and suede.</p>
       <p><b>Surprisingly unheavy</b>Light soles made to be worn all day.</p>
       <p><b>Personal styling</b>Book an appointment in store.</p>
     </div>
@@ -775,7 +780,7 @@ const card = ([brand,name,slug,i1,i2,price,before,badge],i) => {
     <div class="pcard__body">
       <a class="pcard__name" href="${URL_(slug)}">${name}</a>
       <span class="pcard__brand">${pcardColourName(slug)||brand}</span>
-      <span class="pcard__price">${before ? `<span class="now">${fmt(price)}</span><s>${fmt(before)}</s><span class="pct">−${pct}%</span>` : fmt(price)}</span>
+      <span class="pcard__price">${before ? `<span class="now">${fmt(price)}</span><s>${fmt(before)}</s>` : fmt(price)}</span>
       ${pcardColours(slug)}
     </div>
   </article>`;
@@ -839,7 +844,7 @@ function pcardShowVariant(card,slug){const v=pcardInfo()[slug];if(!v)return;cons
   const cn=card.querySelector(".pcard__brand");if(cn&&colour)cn.textContent=colour;
   const f=n=>"DKK "+n.toLocaleString("en-GB",{minimumFractionDigits:2});
   const pr=card.querySelector(".pcard__price");
-  if(pr)pr.innerHTML=before?`<span class="now">${f(price)}</span><s>${f(before)}</s><span class="pct">−${Math.round((1-price/before)*100)}%</span>`:f(price);
+  if(pr)pr.innerHTML=before?`<span class="now">${f(price)}</span><s>${f(before)}</s>`:f(price);
   const sz=card.querySelector(".pcard__sizes");
   if(sz)sz.innerHTML=`<b>Sizes in stock</b>${sizes.length?sizes.join(" · "):"Sold out"}`;}
 // farvevarianter: [slug, farvenavn] — hentet fra produktsiderne på lofina.com

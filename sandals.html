@@ -240,8 +240,8 @@
   .pcard:hover .pcard__sizes{transform:none}
   .pcard__sizes b{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:4px}
   .pcard__body{padding:16px 8px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
-  .pcard__name{font-size:11px;letter-spacing:.08em;text-transform:uppercase;line-height:1.45;max-width:30ch}
-  .pcard__brand{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  .pcard__name{font-size:13px;letter-spacing:.01em;line-height:1.4;max-width:30ch} /* almindelige bogstaver */
+  .pcard__brand{font-size:12px;letter-spacing:.01em;color:var(--mute)}
   .pcard__price{font-size:12px;letter-spacing:.04em;display:flex;gap:10px;justify-content:center;align-items:baseline;margin-top:2px}
   .pcard__price s{color:var(--mute)}
   .pcard__price .now{color:var(--sale)}
@@ -374,12 +374,13 @@
   ::placeholder{color:var(--mute);opacity:1}
   /* Knaptekst i samme stil som "Learn more": lille versal, let vægt, let spærret */
   body .btn,body .buy .add,body .sticky-buy .add,body .btn-outline,body .drawer__foot button,body .locale__confirm,body .quick{font-size:11px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;text-shadow:none}
-  /* Produktkort (grå variant): titel, farve, pris, farvebilleder — under hinanden, venstrejusteret */
-  body.bg-grey .pcard .pcard__body{grid-template-columns:1fr}
-  body.bg-grey .pcard .pcard__name{order:0}
-  body.bg-grey .pcard .pcard__brand{order:1}
-  body.bg-grey .pcard .pcard__price{order:2;grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:0 8px;text-align:left;margin-top:2px}
-  body.bg-grey .pcard .pcard__colours{order:3}
+  /* Produktkort (grå variant), som representclo.com: titel og farve til venstre, pris til højre — tilbud stables */
+  body.bg-grey .pcard .pcard__body{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  body.bg-grey .pcard .pcard__name{grid-column:1;grid-row:1}
+  body.bg-grey .pcard .pcard__brand{grid-column:1;grid-row:2}
+  body.bg-grey .pcard .pcard__price{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:flex-end;gap:0;text-align:right;margin:0;white-space:nowrap;line-height:1.45}
+  body.bg-grey .pcard .pcard__colours{grid-column:1/-1;grid-row:3}
+  @media (max-width:700px){body.bg-grey .pcard .pcard__body{column-gap:8px;padding-left:8px;padding-right:8px}body.bg-grey .pcard .pcard__price{font-size:11px;letter-spacing:0}}
   /* Mobil/touch: ingen størrelses-panel på produktkortene (det dukker ellers op, når man rører kortet under scroll) */
   @media (hover:none){.pcard__sizes{display:none}}
   .grid .pcard__frame{touch-action:pan-y pinch-zoom} /* vandrette swipes håndteres af billed-slideren */
@@ -396,11 +397,14 @@
   body.cp-open,body.filters-open,body.locale-open,body.nt-open,body.lb-open{overflow:hidden}
   .cp,.drawer,.cp__grid,.drawer__body{overscroll-behavior:contain}
   /* ---------- Mobil-header og mobilmenu ---------- */
-  .search--m{display:none}
+  .search--m,.locale--m{display:none}
   @media (max-width:860px){
-    .search--m{display:block}
-    .bar__right .locale-btn,.bar__right .search,.bar__right a[aria-label=Account]{display:none}
-    .bar__right a[aria-label=Favourites]{display:block!important}
+    /* som representclo.com: menu, søg og sprog til venstre — favoritter, konto og kurv til højre */
+    .search--m,.locale--m{display:block}
+    .bar__right .locale-btn,.bar__right .search{display:none}
+    .bar__right a[aria-label=Favourites]{display:block!important;order:1}
+    .bar__right a[aria-label=Account]{display:block;order:2}
+    .bar__right .cart{order:3}
   }
   .mm-bg{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
   .mm{position:fixed;top:0;bottom:0;left:0;z-index:98;width:min(380px,88%);background:#fff;color:var(--ink);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .5s cubic-bezier(.19,1,.22,1);overscroll-behavior:contain}
@@ -469,6 +473,9 @@
   .toolbar{display:flex!important;justify-content:space-between;white-space:nowrap} /* filter + antal til venstre, view by + sort til højre */
   .toolbar__left{display:flex;align-items:center;gap:20px}
   /* Filter og Sort som knapper med stroke */
+  .tb-link{font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
+  .tb-link:hover{text-decoration-thickness:2px}
+  .tb-link span{margin-left:4px}
   .tb-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;transition:background .2s,color .2s}
   button.tb-btn:hover{background:var(--ink);color:#fff}
   .tb-sort{position:relative;padding-right:34px}
@@ -479,23 +486,34 @@
   .toolbar__count{color:var(--mute)}
   .toolbar__left{display:flex;align-items:center}
   .toolbar__right{display:flex;gap:20px;align-items:center;justify-content:flex-end}
-  .view-toggle{display:flex;gap:10px;align-items:center}
-  .view-toggle > span{color:var(--mute);margin-right:4px}
-  .view-toggle button{opacity:.35;padding:2px}
-  .view-toggle button[aria-pressed=true]{opacity:1}
+  .view-toggle{display:flex;gap:4px;align-items:center}
+  .view-toggle button{display:grid;place-items:center;width:24px;height:24px;color:#aaa;transition:color .2s}
+  .view-toggle button svg{fill:currentColor}
+  .view-toggle button[aria-pressed=true],.view-toggle button:hover{color:var(--ink)}
+  /* sticky-bjælken: ingen baggrund — samme metode som headeren: hvid tekst med "difference", så den bliver mørk på lys bund og lys på mørk */
+  .toolbar{background:transparent;color:#fff;mix-blend-mode:difference}
+  .toolbar .toolbar__count{color:#9a9a9a}
+  .toolbar .view-toggle button{color:#6a6a6a}
+  .toolbar .view-toggle button[aria-pressed=true],.toolbar .view-toggle button:hover{color:#fff}
   @media (max-width:860px){
     .toolbar{grid-template-columns:1fr auto}
-    .toolbar .crumbs,.toolbar__count{display:none}
+    .toolbar .crumbs{display:none}
   }
   .active-filters{display:flex;gap:8px;flex-wrap:wrap;padding:0 var(--pad)}
   .active-filters:not(:empty){padding-top:16px}
   .chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border:1px solid var(--stone);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
   .chip:hover{border-color:var(--ink)}
 
-  .grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);column-gap:0;row-gap:48px;padding:36px var(--pad) 0}
+  .grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));column-gap:0;row-gap:48px;padding:8px var(--pad) 0}
   @media (max-width:1100px){.grid{--cols:3}}
-  @media (max-width:700px){.grid{--cols:2;row-gap:32px;column-gap:8px}.view-toggle{display:none}}
-  .grid.cols-3{--cols:3}
+  @media (max-width:700px){.grid{--cols:2;row-gap:32px;column-gap:8px}}
+  /* tre visninger: store, mellem (standard) og små produkter */
+  .grid.view-1{--cols:3}.grid.view-3{--cols:6}
+  @media (max-width:1100px){.grid.view-1{--cols:2}.grid.view-3{--cols:4}}
+  @media (max-width:700px){.grid.view-1{--cols:1}.grid.view-3{--cols:3}}
+  .grid.view-3 .pcard__body,.grid.view-3 .pcard__dots,.grid.view-3 .pcard__tag,.grid.view-3 .pcard__fav,.grid.view-3 .pcard__sizes,.grid.view-3 .ad-tile__top,.grid.view-3 .ad-tile__bottom{display:none} /* små: kun billeder, som representclo.com */
+  body.bg-grey .grid.view-3,.grid.view-3{row-gap:0}
+  .grid.view-3 .ad-tile__in{justify-content:center}
 
   .pcard{position:relative;display:flex;flex-direction:column;text-align:center}
   .pcard__media{position:relative;display:block;background:#fff;aspect-ratio:630/912;overflow:hidden}
@@ -509,8 +527,8 @@
   .pcard:hover .pcard__sizes{transform:none}
   .pcard__sizes b{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:4px}
   .pcard__body{padding:16px 8px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
-  .pcard__name{font-size:11px;letter-spacing:.08em;text-transform:uppercase;line-height:1.45;max-width:30ch}
-  .pcard__brand{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  .pcard__name{font-size:13px;letter-spacing:.01em;line-height:1.4;max-width:30ch} /* almindelige bogstaver */
+  .pcard__brand{font-size:12px;letter-spacing:.01em;color:var(--mute)}
   .pcard__price{font-size:12px;letter-spacing:.04em;display:flex;gap:10px;justify-content:center;align-items:baseline;margin-top:2px}
   .pcard__price s{color:var(--mute)}
   .pcard__price .now{color:var(--sale)}
@@ -526,7 +544,7 @@
 
   /* Filterpanel (skuffe fra venstre) */
   .drawer-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:opacity .36s,visibility 0s linear .36s}
-  .drawer{position:fixed;top:0;bottom:0;left:0;z-index:81;width:min(420px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .5s cubic-bezier(.19,1,.22,1)}
+  .drawer{position:fixed;top:0;bottom:0;right:0;z-index:81;width:min(420px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .5s cubic-bezier(.19,1,.22,1)}
   body.filters-open .drawer-bg{opacity:1;visibility:visible;transition:opacity .36s}
   body.filters-open .drawer{transform:none}
   .drawer__head{display:flex;justify-content:space-between;align-items:center;padding:22px 28px;border-bottom:1px solid var(--stone);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
@@ -538,6 +556,8 @@
   .drawer details[open] summary::after{content:"–"}
   .opts{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 20px}
   .opt{min-width:44px;height:38px;padding:0 12px;border:1px solid var(--stone);font-size:12px}
+  .sopt{height:38px;padding:0 12px;border:1px solid var(--stone);font-size:12px}
+  .sopt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
   .opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
   .opt i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
   .drawer__foot{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:18px 28px;border-top:1px solid var(--stone)}
@@ -548,15 +568,15 @@
 
   /* ---------- Variant: grå baggrund (som acnestudios.com) ---------- */
   body.bg-grey .pcard__media{background:#f4f4f4}
-  /* annoncefelt i produktlisten (som ohneproject.com): tekst direkte på baggrunden med en stiplet kant */
+  /* annoncefelt i produktlisten (som ohneproject.com): tekst direkte på baggrunden med en tynd kant */
   .ad-tile{align-self:start;aspect-ratio:630/912;padding:0 8px} /* samme højde som produktbilledet, ikke hele kortet */
-  .ad-tile__in{height:100%;border:1px dashed var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:clamp(14px,1.6vw,24px);color:var(--ink)}
+  .ad-tile__in{height:100%;border:1px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:clamp(14px,1.6vw,24px);color:var(--ink)}
   .ad-tile__top{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;line-height:1.4}
   .ad-tile__top span:last-child{text-align:right}
-  .ad-tile__word{font-family:var(--serif);font-weight:300;font-size:clamp(30px,3.4vw,52px);line-height:1.05;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+  .ad-tile__word{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.4vw,52px);line-height:1.05;letter-spacing:.06em;text-transform:uppercase;text-align:center}
   .ad-tile__bottom p{font-size:12px;letter-spacing:.06em;text-transform:uppercase;line-height:1.55;max-width:34ch}
   .ad-tile__bottom a{display:inline-block;margin-top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:700px){.ad-tile{padding:0 6px}.ad-tile__top{font-size:9px;flex-direction:column;gap:2px}.ad-tile__top span:last-child{text-align:left}.ad-tile__word{font-size:24px}.ad-tile__bottom p{display:none}}
+  @media (max-width:700px){.ad-tile{padding:0 6px}.ad-tile__top{font-size:9px;flex-direction:column;gap:2px}.ad-tile__top span:last-child{text-align:left}.ad-tile__word{font-size:22px}.ad-tile__bottom p{font-size:9px;letter-spacing:.04em;line-height:1.45}}
   body.bg-grey .pcard__media img{mix-blend-mode:multiply}
   body.bg-grey .grid{column-gap:0;row-gap:28px;padding-left:0;padding-right:0}
   body.bg-grey .pcard{text-align:left}
@@ -587,6 +607,7 @@
     <div class="bar__left">
       <button class="burger" aria-label="Menu" aria-controls="mmenu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
       <button class="search search--m" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button class="locale--m" aria-label="Choose country and language" onclick="document.querySelector('.locale-btn').click()"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button>
       <nav class="main" aria-label="Main menu">
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-fodtoej" data-href="footwear.html">Footwear</button>
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-toej">Clothing</button>
@@ -702,22 +723,15 @@
 
   <div class="toolbar">
     <div class="toolbar__left">
-  <button class="tb-btn" id="openFilters" aria-controls="filters"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filter <span id="filterCount"></span></button>
+      <div class="view-toggle" role="group" aria-label="Product size">
+        <button data-view="1" aria-pressed="false" aria-label="Large products"><svg width="11" height="11" viewBox="0 0 11 11"><rect width="11" height="11" rx="1"/></svg></button>
+        <button data-view="2" aria-pressed="true" aria-label="Medium products"><svg width="11" height="11" viewBox="0 0 11 11"><rect width="4.95" height="4.95" rx=".8"/><rect x="6.05" width="4.95" height="4.95" rx=".8"/><rect y="6.05" width="4.95" height="4.95" rx=".8"/><rect x="6.05" y="6.05" width="4.95" height="4.95" rx=".8"/></svg></button>
+        <button data-view="3" aria-pressed="false" aria-label="Small products"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="0" y="0" width="2.9" height="2.9" rx=".5"/><rect x="4.05" y="0" width="2.9" height="2.9" rx=".5"/><rect x="8.1" y="0" width="2.9" height="2.9" rx=".5"/><rect x="0" y="4.05" width="2.9" height="2.9" rx=".5"/><rect x="4.05" y="4.05" width="2.9" height="2.9" rx=".5"/><rect x="8.1" y="4.05" width="2.9" height="2.9" rx=".5"/><rect x="0" y="8.1" width="2.9" height="2.9" rx=".5"/><rect x="4.05" y="8.1" width="2.9" height="2.9" rx=".5"/><rect x="8.1" y="8.1" width="2.9" height="2.9" rx=".5"/></svg></button>
+      </div>
       <span class="toolbar__count" id="count"></span>
     </div>
     <div class="toolbar__right">
-      <div class="view-toggle" role="group" aria-label="Columns"><span>View by</span>
-        <button aria-pressed="false" data-cols="3" aria-label="3 columns"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="0" y="0" width="4" height="16" fill="currentColor"/><rect x="6" y="0" width="4" height="16" fill="currentColor"/><rect x="12" y="0" width="4" height="16" fill="currentColor"/></svg></button>
-        <button aria-pressed="true" data-cols="4" aria-label="4 columns"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="0" y="0" width="2.5" height="16" fill="currentColor"/><rect x="4.5" y="0" width="2.5" height="16" fill="currentColor"/><rect x="9" y="0" width="2.5" height="16" fill="currentColor"/><rect x="13.5" y="0" width="2.5" height="16" fill="currentColor"/></svg></button>
-      </div>
-      <label class="tb-btn tb-sort">Sort by:&nbsp;<span id="sortLabel">Recommended</span>
-        <select id="sort" aria-label="Sort products">
-          <option value="rec">Recommended</option>
-          <option value="new">Newest</option>
-          <option value="asc">Price, low to high</option>
-          <option value="desc">Price, high to low</option>
-        </select>
-      </label>
+      <button class="tb-link" id="openFilters" aria-controls="filters">Filter &amp; Sort<span id="filterCount"></span></button>
     </div>
   </div>
   <div class="active-filters" id="chips"></div>
@@ -751,8 +765,11 @@
 
 <div class="drawer-bg" id="drawerBg"></div>
 <aside class="drawer" id="filters" aria-label="Filters" aria-hidden="true">
-  <div class="drawer__head">Filter <button id="closeFilters" aria-label="Close filters"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="drawer__head">Filter &amp; Sort <button id="closeFilters" aria-label="Close filters"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="drawer__body">
+    <details open><summary>Sort by</summary><div class="opts" id="fSort">
+      <button class="sopt" data-sort="rec" aria-pressed="true">Recommended</button><button class="sopt" data-sort="new" aria-pressed="false">Newest</button><button class="sopt" data-sort="asc" aria-pressed="false">Price, low to high</button><button class="sopt" data-sort="desc" aria-pressed="false">Price, high to low</button>
+    </div><input type="hidden" id="sort" value="rec"></details>
     <details open><summary>Size</summary><div class="opts" id="fSize"></div></details>
     <details open><summary>Colour</summary><div class="opts" id="fColour"></div></details>
     <details><summary>Price</summary><div class="opts" id="fPrice"></div></details>
@@ -772,7 +789,7 @@
       </form>
     </div>
     <div class="ft__row ft__promise">
-      <p><b>Exceptional quality</b>Produced in Europe in soft leather and suede.</p>
+      <p><b>Exceptional quality</b>Made in Italy in soft leather and suede.</p>
       <p><b>Surprisingly unheavy</b>Light soles made to be worn all day.</p>
       <p><b>Personal styling</b>Book an appointment in store.</p>
     </div>
@@ -840,7 +857,7 @@ function pcardShowVariant(card,slug){const v=pcardInfo()[slug];if(!v)return;cons
   const cn=card.querySelector(".pcard__brand");if(cn&&colour)cn.textContent=colour;
   const f=n=>"DKK "+n.toLocaleString("en-GB",{minimumFractionDigits:2});
   const pr=card.querySelector(".pcard__price");
-  if(pr)pr.innerHTML=before?`<span class="now">${f(price)}</span><s>${f(before)}</s><span class="pct">−${Math.round((1-price/before)*100)}%</span>`:f(price);
+  if(pr)pr.innerHTML=before?`<span class="now">${f(price)}</span><s>${f(before)}</s>`:f(price);
   const sz=card.querySelector(".pcard__sizes");
   if(sz)sz.innerHTML=`<b>Sizes in stock</b>${sizes.length?sizes.join(" · "):"Sold out"}`;}
 // farvevarianter: [slug, farvenavn] — hentet fra produktsiderne på lofina.com
@@ -1034,7 +1051,7 @@ const tile = (p,i) => {
     <div class="pcard__body">
       <a class="pcard__name" href="${URL_(slug)}">${name}</a>
       <span class="pcard__brand">${pcardColourName(slug)||"Lofina"}</span>
-      <span class="pcard__price">${before ? `<span class="now">${fmt(price)}</span><s>${fmt(before)}</s><span class="pct">−${pct}%</span>` : fmt(price)}</span>
+      <span class="pcard__price">${before ? `<span class="now">${fmt(price)}</span><s>${fmt(before)}</s>` : fmt(price)}</span>
       ${pcardColours(slug)}
     </div>
   </article>`;
@@ -1056,17 +1073,24 @@ function filtered(){
   return list;
 }
 const grid=document.getElementById("grid");
-// annoncefeltet tager én plads (nr. 8) i stedet for et produkt, så rækkerne stadig går op
-const AD_AT=7, AD=`<aside class="ad-tile" aria-label="About Lofina"><div class="ad-tile__in">
-  <div class="ad-tile__top"><span>Lofina</span><span>Designed in<br>Odder, Denmark</span></div>
-  <div class="ad-tile__word">Made<br>to walk</div>
-  <div class="ad-tile__bottom"><p>We make shoes for women who walk. Soft leather, light soles and solid craftsmanship — just as good at the end of the day as in the morning.</p><a href="index.html">Our story</a></div>
-</div></aside>`;
+// annoncefelter om produktegenskaber: plads 8 og 17 på hver side à 24, så rækkerne stadig går op
+const ADS = ["<aside class=\"ad-tile\" aria-label=\"Breathes all day\"><div class=\"ad-tile__in\">\n  <div class=\"ad-tile__top\"><span>Lining</span><span>Inside the shoe</span></div>\n  <div class=\"ad-tile__word\">Breathes<br>all day</div>\n  <div class=\"ad-tile__bottom\"><p>Our shoes are lined with pigskin — a soft, breathable leather that keeps your feet dry and comfortable from morning to night.</p></div>\n</div></aside>", "<aside class=\"ad-tile\" aria-label=\"Light underfoot\"><div class=\"ad-tile__in\">\n  <div class=\"ad-tile__top\"><span>Sole</span><span>Synthetic rubber blend</span></div>\n  <div class=\"ad-tile__word\">Light<br>underfoot</div>\n  <div class=\"ad-tile__bottom\"><p>The soles are made from a light blend of synthetic rubber, so even a chunky boot is easy to walk in all day.</p></div>\n</div></aside>", "<aside class=\"ad-tile\" aria-label=\"Italian craftsmanship\"><div class=\"ad-tile__in\">\n  <div class=\"ad-tile__top\"><span>Origin</span><span>Made in Italy</span></div>\n  <div class=\"ad-tile__word\">Italian<br>craftsmanship</div>\n  <div class=\"ad-tile__bottom\"><p>Every Lofina shoe is made in Italy — at a small family-owned factory in central Italy, from carefully selected local materials.</p></div>\n</div></aside>"], AD_SLOTS=[7,16];
+let view="2"; // 1 = store, 2 = mellem, 3 = små (kun billeder, ingen annoncefelter)
+// lange ord (fx "craftsmanship") skrumpes, til de kan være i feltet — og alle felter får samme størrelse
+function fitAds(){const ws=[...grid.querySelectorAll(".ad-tile__word")];if(!ws.length)return;ws.forEach(w=>w.style.fontSize="");
+  let f=parseFloat(getComputedStyle(ws[0]).fontSize);
+  ws.forEach(w=>{w.style.fontSize=f+"px";while(w.scrollWidth>w.clientWidth+1&&f>12){f-=1;w.style.fontSize=f+"px";}});
+  ws.forEach(w=>w.style.fontSize=f+"px");}
+addEventListener("resize",()=>fitAds());
 function renderGrid(append=false){
-  const list=filtered(), ad=list.length>AD_AT?1:0, n=Math.min(shown-ad,list.length);
-  if(append){ const from=grid.querySelectorAll(".pcard").length; grid.insertAdjacentHTML("beforeend",list.slice(from,n).map((p,i)=>tile(p,i)).join("")); }
-  else{ const tiles=list.slice(0,n).map(tile);if(ad)tiles.splice(AD_AT,0,AD);
-    grid.innerHTML = list.length ? tiles.join("") : `<p class="empty">No products match your filters.</p>`; }
+  const list=filtered(), pages=shown/PAGE, out=[];let p=0,a=0;
+  for(let k=0;k<pages*PAGE&&p<list.length;k++){
+    if(view!=="3"&&AD_SLOTS.includes(k%PAGE)&&list.length-p>2){out.push(ADS[a++%ADS.length]);continue;} // kun midt i listen, aldrig til sidst
+    out.push(tile(list[p],p));p++;}
+  const n=p;
+  if(append){ const have=grid.children.length; grid.insertAdjacentHTML("beforeend",out.slice(have).join("")); }
+  else grid.innerHTML = list.length ? out.join("") : `<p class="empty">No products match your filters.</p>`;
+  fitAds();
   document.getElementById("count").textContent = `${list.length} products`;
   document.getElementById("shown").textContent = `Showing ${n} of ${list.length}`;
   document.getElementById("bar").style.width = (list.length? n/list.length*100:0)+"%";
@@ -1076,10 +1100,12 @@ function renderGrid(append=false){
   document.getElementById("chips").innerHTML = Object.entries(F).flatMap(([k,s])=>[...s].map(v=>`<button class="chip" data-k="${k}" data-v="${v}">${v} <span aria-hidden="true">×</span></button>`)).join("");
 }
 document.getElementById("loadMore").onclick=()=>{shown+=PAGE;renderGrid(true)};
-document.getElementById("sort").onchange=e=>{document.getElementById("sortLabel").textContent=e.target.selectedOptions[0].text;shown=PAGE;renderGrid()};
+document.getElementById("fSort").addEventListener("click",e=>{const b=e.target.closest(".sopt");if(!b)return;
+  document.getElementById("sort").value=b.dataset.sort;document.querySelectorAll(".sopt").forEach(x=>x.setAttribute("aria-pressed",x===b));shown=PAGE;renderGrid();});
 document.querySelectorAll(".view-toggle button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".view-toggle button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  grid.classList.toggle("cols-3",b.dataset.cols==="3");
+  const was=view;view=b.dataset.view;grid.classList.remove("view-1","view-3");if(view!=="2")grid.classList.add("view-"+view);
+  if((was==="3")!==(view==="3"))renderGrid();else fitAds(); // annoncefelterne til/fra
 });
 document.getElementById("chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;F[c.dataset.k].delete(c.dataset.v);syncOpts();shown=PAGE;renderGrid()});
 

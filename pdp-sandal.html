@@ -240,8 +240,8 @@
   .pcard:hover .pcard__sizes{transform:none}
   .pcard__sizes b{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:4px}
   .pcard__body{padding:16px 8px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
-  .pcard__name{font-size:11px;letter-spacing:.08em;text-transform:uppercase;line-height:1.45;max-width:30ch}
-  .pcard__brand{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  .pcard__name{font-size:13px;letter-spacing:.01em;line-height:1.4;max-width:30ch} /* almindelige bogstaver */
+  .pcard__brand{font-size:12px;letter-spacing:.01em;color:var(--mute)}
   .pcard__price{font-size:12px;letter-spacing:.04em;display:flex;gap:10px;justify-content:center;align-items:baseline;margin-top:2px}
   .pcard__price s{color:var(--mute)}
   .pcard__price .now{color:var(--sale)}
@@ -374,12 +374,13 @@
   ::placeholder{color:var(--mute);opacity:1}
   /* Knaptekst i samme stil som "Learn more": lille versal, let vægt, let spærret */
   body .btn,body .buy .add,body .sticky-buy .add,body .btn-outline,body .drawer__foot button,body .locale__confirm,body .quick{font-size:11px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;text-shadow:none}
-  /* Produktkort (grå variant): titel, farve, pris, farvebilleder — under hinanden, venstrejusteret */
-  body.bg-grey .pcard .pcard__body{grid-template-columns:1fr}
-  body.bg-grey .pcard .pcard__name{order:0}
-  body.bg-grey .pcard .pcard__brand{order:1}
-  body.bg-grey .pcard .pcard__price{order:2;grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:0 8px;text-align:left;margin-top:2px}
-  body.bg-grey .pcard .pcard__colours{order:3}
+  /* Produktkort (grå variant), som representclo.com: titel og farve til venstre, pris til højre — tilbud stables */
+  body.bg-grey .pcard .pcard__body{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  body.bg-grey .pcard .pcard__name{grid-column:1;grid-row:1}
+  body.bg-grey .pcard .pcard__brand{grid-column:1;grid-row:2}
+  body.bg-grey .pcard .pcard__price{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:flex-end;gap:0;text-align:right;margin:0;white-space:nowrap;line-height:1.45}
+  body.bg-grey .pcard .pcard__colours{grid-column:1/-1;grid-row:3}
+  @media (max-width:700px){body.bg-grey .pcard .pcard__body{column-gap:8px;padding-left:8px;padding-right:8px}body.bg-grey .pcard .pcard__price{font-size:11px;letter-spacing:0}}
   /* Mobil/touch: ingen størrelses-panel på produktkortene (det dukker ellers op, når man rører kortet under scroll) */
   @media (hover:none){.pcard__sizes{display:none}}
   .grid .pcard__frame{touch-action:pan-y pinch-zoom} /* vandrette swipes håndteres af billed-slideren */
@@ -396,11 +397,14 @@
   body.cp-open,body.filters-open,body.locale-open,body.nt-open,body.lb-open{overflow:hidden}
   .cp,.drawer,.cp__grid,.drawer__body{overscroll-behavior:contain}
   /* ---------- Mobil-header og mobilmenu ---------- */
-  .search--m{display:none}
+  .search--m,.locale--m{display:none}
   @media (max-width:860px){
-    .search--m{display:block}
-    .bar__right .locale-btn,.bar__right .search,.bar__right a[aria-label=Account]{display:none}
-    .bar__right a[aria-label=Favourites]{display:block!important}
+    /* som representclo.com: menu, søg og sprog til venstre — favoritter, konto og kurv til højre */
+    .search--m,.locale--m{display:block}
+    .bar__right .locale-btn,.bar__right .search{display:none}
+    .bar__right a[aria-label=Favourites]{display:block!important;order:1}
+    .bar__right a[aria-label=Account]{display:block;order:2}
+    .bar__right .cart{order:3}
   }
   .mm-bg{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
   .mm{position:fixed;top:0;bottom:0;left:0;z-index:98;width:min(380px,88%);background:#fff;color:var(--ink);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .5s cubic-bezier(.19,1,.22,1);overscroll-behavior:contain}
@@ -469,6 +473,9 @@
   .toolbar{display:flex!important;justify-content:space-between;white-space:nowrap} /* filter + antal til venstre, view by + sort til højre */
   .toolbar__left{display:flex;align-items:center;gap:20px}
   /* Filter og Sort som knapper med stroke */
+  .tb-link{font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
+  .tb-link:hover{text-decoration-thickness:2px}
+  .tb-link span{margin-left:4px}
   .tb-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;transition:background .2s,color .2s}
   button.tb-btn:hover{background:var(--ink);color:#fff}
   .tb-sort{position:relative;padding-right:34px}
@@ -479,23 +486,34 @@
   .toolbar__count{color:var(--mute)}
   .toolbar__left{display:flex;align-items:center}
   .toolbar__right{display:flex;gap:20px;align-items:center;justify-content:flex-end}
-  .view-toggle{display:flex;gap:10px;align-items:center}
-  .view-toggle > span{color:var(--mute);margin-right:4px}
-  .view-toggle button{opacity:.35;padding:2px}
-  .view-toggle button[aria-pressed=true]{opacity:1}
+  .view-toggle{display:flex;gap:4px;align-items:center}
+  .view-toggle button{display:grid;place-items:center;width:24px;height:24px;color:#aaa;transition:color .2s}
+  .view-toggle button svg{fill:currentColor}
+  .view-toggle button[aria-pressed=true],.view-toggle button:hover{color:var(--ink)}
+  /* sticky-bjælken: ingen baggrund — samme metode som headeren: hvid tekst med "difference", så den bliver mørk på lys bund og lys på mørk */
+  .toolbar{background:transparent;color:#fff;mix-blend-mode:difference}
+  .toolbar .toolbar__count{color:#9a9a9a}
+  .toolbar .view-toggle button{color:#6a6a6a}
+  .toolbar .view-toggle button[aria-pressed=true],.toolbar .view-toggle button:hover{color:#fff}
   @media (max-width:860px){
     .toolbar{grid-template-columns:1fr auto}
-    .toolbar .crumbs,.toolbar__count{display:none}
+    .toolbar .crumbs{display:none}
   }
   .active-filters{display:flex;gap:8px;flex-wrap:wrap;padding:0 var(--pad)}
   .active-filters:not(:empty){padding-top:16px}
   .chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border:1px solid var(--stone);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
   .chip:hover{border-color:var(--ink)}
 
-  .grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);column-gap:0;row-gap:48px;padding:36px var(--pad) 0}
+  .grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));column-gap:0;row-gap:48px;padding:8px var(--pad) 0}
   @media (max-width:1100px){.grid{--cols:3}}
-  @media (max-width:700px){.grid{--cols:2;row-gap:32px;column-gap:8px}.view-toggle{display:none}}
-  .grid.cols-3{--cols:3}
+  @media (max-width:700px){.grid{--cols:2;row-gap:32px;column-gap:8px}}
+  /* tre visninger: store, mellem (standard) og små produkter */
+  .grid.view-1{--cols:3}.grid.view-3{--cols:6}
+  @media (max-width:1100px){.grid.view-1{--cols:2}.grid.view-3{--cols:4}}
+  @media (max-width:700px){.grid.view-1{--cols:1}.grid.view-3{--cols:3}}
+  .grid.view-3 .pcard__body,.grid.view-3 .pcard__dots,.grid.view-3 .pcard__tag,.grid.view-3 .pcard__fav,.grid.view-3 .pcard__sizes,.grid.view-3 .ad-tile__top,.grid.view-3 .ad-tile__bottom{display:none} /* små: kun billeder, som representclo.com */
+  body.bg-grey .grid.view-3,.grid.view-3{row-gap:0}
+  .grid.view-3 .ad-tile__in{justify-content:center}
 
   .pcard{position:relative;display:flex;flex-direction:column;text-align:center}
   .pcard__media{position:relative;display:block;background:#fff;aspect-ratio:630/912;overflow:hidden}
@@ -509,8 +527,8 @@
   .pcard:hover .pcard__sizes{transform:none}
   .pcard__sizes b{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:4px}
   .pcard__body{padding:16px 8px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
-  .pcard__name{font-size:11px;letter-spacing:.08em;text-transform:uppercase;line-height:1.45;max-width:30ch}
-  .pcard__brand{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  .pcard__name{font-size:13px;letter-spacing:.01em;line-height:1.4;max-width:30ch} /* almindelige bogstaver */
+  .pcard__brand{font-size:12px;letter-spacing:.01em;color:var(--mute)}
   .pcard__price{font-size:12px;letter-spacing:.04em;display:flex;gap:10px;justify-content:center;align-items:baseline;margin-top:2px}
   .pcard__price s{color:var(--mute)}
   .pcard__price .now{color:var(--sale)}
@@ -526,7 +544,7 @@
 
   /* Filterpanel (skuffe fra venstre) */
   .drawer-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:opacity .36s,visibility 0s linear .36s}
-  .drawer{position:fixed;top:0;bottom:0;left:0;z-index:81;width:min(420px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .5s cubic-bezier(.19,1,.22,1)}
+  .drawer{position:fixed;top:0;bottom:0;right:0;z-index:81;width:min(420px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .5s cubic-bezier(.19,1,.22,1)}
   body.filters-open .drawer-bg{opacity:1;visibility:visible;transition:opacity .36s}
   body.filters-open .drawer{transform:none}
   .drawer__head{display:flex;justify-content:space-between;align-items:center;padding:22px 28px;border-bottom:1px solid var(--stone);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
@@ -538,6 +556,8 @@
   .drawer details[open] summary::after{content:"–"}
   .opts{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 20px}
   .opt{min-width:44px;height:38px;padding:0 12px;border:1px solid var(--stone);font-size:12px}
+  .sopt{height:38px;padding:0 12px;border:1px solid var(--stone);font-size:12px}
+  .sopt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
   .opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
   .opt i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
   .drawer__foot{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:18px 28px;border-top:1px solid var(--stone)}
@@ -548,6 +568,15 @@
 
   /* ---------- Variant: grå baggrund (som acnestudios.com) ---------- */
   body.bg-grey .pcard__media{background:#f4f4f4}
+  /* annoncefelt i produktlisten (som ohneproject.com): tekst direkte på baggrunden med en tynd kant */
+  .ad-tile{align-self:start;aspect-ratio:630/912;padding:0 8px} /* samme højde som produktbilledet, ikke hele kortet */
+  .ad-tile__in{height:100%;border:1px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:clamp(14px,1.6vw,24px);color:var(--ink)}
+  .ad-tile__top{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;line-height:1.4}
+  .ad-tile__top span:last-child{text-align:right}
+  .ad-tile__word{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.4vw,52px);line-height:1.05;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+  .ad-tile__bottom p{font-size:12px;letter-spacing:.06em;text-transform:uppercase;line-height:1.55;max-width:34ch}
+  .ad-tile__bottom a{display:inline-block;margin-top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:700px){.ad-tile{padding:0 6px}.ad-tile__top{font-size:9px;flex-direction:column;gap:2px}.ad-tile__top span:last-child{text-align:left}.ad-tile__word{font-size:22px}.ad-tile__bottom p{font-size:9px;letter-spacing:.04em;line-height:1.45}}
   body.bg-grey .pcard__media img{mix-blend-mode:multiply}
   body.bg-grey .grid{column-gap:0;row-gap:28px;padding-left:0;padding-right:0}
   body.bg-grey .pcard{text-align:left}
@@ -699,10 +728,11 @@
   .buy .apay svg{width:17px;height:20px;fill:#fff;margin-top:-3px}
   .buy .fav2{height:48px;border:1px solid var(--stone);display:grid;place-items:center}
   .buy .fav2.on svg{fill:var(--ink)}
-  .perks{margin-top:18px;border:1px solid var(--stone)}
-  .perks li{list-style:none;display:flex;justify-content:space-between;padding:12px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--stone)}
-  .perks li:last-child{border-bottom:0}
-  .perks li span{color:var(--mute);text-transform:none;letter-spacing:.02em}
+  /* USP'er som almindelig tekst (ikke knap-agtige felter) */
+  .perks{margin-top:20px;display:grid;gap:6px}
+  .perks li{list-style:none;font-size:13px;letter-spacing:.01em;line-height:1.45}
+  .perks li span{color:var(--mute)}
+  .perks li span::before{content:" · "}
 
   .desc{font-size:12px;line-height:1.65}
 
@@ -769,6 +799,7 @@
     <div class="bar__left">
       <button class="burger" aria-label="Menu" aria-controls="mmenu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
       <button class="search search--m" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button class="locale--m" aria-label="Choose country and language" onclick="document.querySelector('.locale-btn').click()"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></button>
       <nav class="main" aria-label="Main menu">
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-fodtoej" data-href="footwear.html">Footwear</button>
         <button class="nav-trigger" aria-expanded="false" aria-controls="dd-toej">Clothing</button>
@@ -899,7 +930,7 @@
       <ul class="perks">
         <li>1–3 day delivery <span>Parcel shop in Denmark</span></li>
         <li>Free shipping <span>Orders over DKK 1,000</span></li>
-        <li>Made in Europe <span>Exceptional quality</span></li>
+        <li>Made in Italy <span>Exceptional quality</span></li>
       </ul>
 
       <div class="acc">
@@ -979,7 +1010,7 @@
       </form>
     </div>
     <div class="ft__row ft__promise">
-      <p><b>Exceptional quality</b>Produced in Europe in soft leather and suede.</p>
+      <p><b>Exceptional quality</b>Made in Italy in soft leather and suede.</p>
       <p><b>Surprisingly unheavy</b>Light soles made to be worn all day.</p>
       <p><b>Personal styling</b>Book an appointment in store.</p>
     </div>
@@ -1047,7 +1078,7 @@ function pcardShowVariant(card,slug){const v=pcardInfo()[slug];if(!v)return;cons
   const cn=card.querySelector(".pcard__brand");if(cn&&colour)cn.textContent=colour;
   const f=n=>"DKK "+n.toLocaleString("en-GB",{minimumFractionDigits:2});
   const pr=card.querySelector(".pcard__price");
-  if(pr)pr.innerHTML=before?`<span class="now">${f(price)}</span><s>${f(before)}</s><span class="pct">−${Math.round((1-price/before)*100)}%</span>`:f(price);
+  if(pr)pr.innerHTML=before?`<span class="now">${f(price)}</span><s>${f(before)}</s>`:f(price);
   const sz=card.querySelector(".pcard__sizes");
   if(sz)sz.innerHTML=`<b>Sizes in stock</b>${sizes.length?sizes.join(" · "):"Sold out"}`;}
 // farvevarianter: [slug, farvenavn] — hentet fra produktsiderne på lofina.com
