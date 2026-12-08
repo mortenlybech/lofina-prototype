@@ -548,6 +548,15 @@
 
   /* ---------- Variant: grå baggrund (som acnestudios.com) ---------- */
   body.bg-grey .pcard__media{background:#f4f4f4}
+  /* annoncefelt i produktlisten (som ohneproject.com): tekst direkte på baggrunden med en stiplet kant */
+  .ad-tile{align-self:start;aspect-ratio:630/912;padding:0 8px} /* samme højde som produktbilledet, ikke hele kortet */
+  .ad-tile__in{height:100%;border:1px dashed var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:clamp(14px,1.6vw,24px);color:var(--ink)}
+  .ad-tile__top{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;line-height:1.4}
+  .ad-tile__top span:last-child{text-align:right}
+  .ad-tile__word{font-family:var(--serif);font-weight:300;font-size:clamp(30px,3.4vw,52px);line-height:1.05;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+  .ad-tile__bottom p{font-size:12px;letter-spacing:.06em;text-transform:uppercase;line-height:1.55;max-width:34ch}
+  .ad-tile__bottom a{display:inline-block;margin-top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:700px){.ad-tile{padding:0 6px}.ad-tile__top{font-size:9px;flex-direction:column;gap:2px}.ad-tile__top span:last-child{text-align:left}.ad-tile__word{font-size:24px}.ad-tile__bottom p{display:none}}
   body.bg-grey .pcard__media img{mix-blend-mode:multiply}
   body.bg-grey .grid{column-gap:0;row-gap:28px;padding-left:0;padding-right:0}
   body.bg-grey .pcard{text-align:left}
@@ -1047,10 +1056,17 @@ function filtered(){
   return list;
 }
 const grid=document.getElementById("grid");
+// annoncefeltet tager én plads (nr. 8) i stedet for et produkt, så rækkerne stadig går op
+const AD_AT=7, AD=`<aside class="ad-tile" aria-label="About Lofina"><div class="ad-tile__in">
+  <div class="ad-tile__top"><span>Lofina</span><span>Designed in<br>Odder, Denmark</span></div>
+  <div class="ad-tile__word">Made<br>to walk</div>
+  <div class="ad-tile__bottom"><p>We make shoes for women who walk. Soft leather, light soles and solid craftsmanship — just as good at the end of the day as in the morning.</p><a href="index.html">Our story</a></div>
+</div></aside>`;
 function renderGrid(append=false){
-  const list=filtered(), n=Math.min(shown,list.length);
-  if(append){ const from=grid.children.length; grid.insertAdjacentHTML("beforeend",list.slice(from,n).map((p,i)=>tile(p,i)).join("")); }
-  else grid.innerHTML = list.length ? list.slice(0,n).map(tile).join("") : `<p class="empty">No products match your filters.</p>`;
+  const list=filtered(), ad=list.length>AD_AT?1:0, n=Math.min(shown-ad,list.length);
+  if(append){ const from=grid.querySelectorAll(".pcard").length; grid.insertAdjacentHTML("beforeend",list.slice(from,n).map((p,i)=>tile(p,i)).join("")); }
+  else{ const tiles=list.slice(0,n).map(tile);if(ad)tiles.splice(AD_AT,0,AD);
+    grid.innerHTML = list.length ? tiles.join("") : `<p class="empty">No products match your filters.</p>`; }
   document.getElementById("count").textContent = `${list.length} products`;
   document.getElementById("shown").textContent = `Showing ${n} of ${list.length}`;
   document.getElementById("bar").style.width = (list.length? n/list.length*100:0)+"%";
