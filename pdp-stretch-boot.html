@@ -691,6 +691,12 @@
   .buy{display:grid;grid-template-columns:1fr 48px;gap:2px;margin-top:6px}
   .buy .add{height:48px;background:var(--ink);color:#fff;font-size:11px;letter-spacing:.16em;text-transform:uppercase;transition:opacity .2s}
   .buy .add:hover{opacity:.88}
+  /* Apple Pay (som mkistore.co.uk): vises først, når der er valgt en størrelse på lager */
+  .buy .apay{grid-column:1/-1;height:48px;display:flex;align-items:center;justify-content:center;gap:5px;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:17px;font-weight:400;letter-spacing:0;transition:opacity .2s}
+  .buy .apay[hidden]{display:none}
+  .buy .apay:hover{opacity:.88}
+  .buy .apay span{display:inline-flex;align-items:center;gap:1px;font-size:20px;font-weight:500}
+  .buy .apay svg{width:17px;height:20px;fill:#fff;margin-top:-3px}
   .buy .fav2{height:48px;border:1px solid var(--stone);display:grid;place-items:center}
   .buy .fav2.on svg{fill:var(--ink)}
   .perks{margin-top:18px;border:1px solid var(--stone)}
@@ -887,6 +893,7 @@
       <div class="buy">
         <button class="add" id="addToBag">Add to bag</button>
         <button class="fav2" aria-label="Add to favourites"><svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6.5 3.5h11v17.25l-5.5-4.1-5.5 4.1z"/></svg></button>
+        <button class="apay" id="applePay" aria-label="Buy with Apple Pay" hidden>Buy with <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Pay</span></button>
       </div>
 
       <ul class="perks">
@@ -1291,9 +1298,11 @@ function updateBuy(){const so=soldOut();add.classList.toggle("is-notify",so);
   const few=!!size&&!!sizesEl.querySelector(`button[data-size="${size}"].few`);
   document.getElementById("sizeName").textContent=size?`: ${size}`:"";const tag=document.getElementById("fewTag");tag.textContent=so?"Sold out":few?"Few left":"";tag.classList.toggle("is-soldout",so);tag.classList.toggle("is-few",few&&!so);
   msg.textContent=so?`EU ${size} is sold out in ${colourName(curSlug).toLowerCase()} — we can email you when it's back.`:"";msg.classList.toggle("is-info",so);
-  const sb=document.getElementById("stickyAdd");if(sb)sb.textContent=so?"Notify me":"Add to bag";}
+  const sb=document.getElementById("stickyAdd");if(sb)sb.textContent=so?"Notify me":"Add to bag";
+  document.getElementById("applePay").hidden=!size||so;} // Apple Pay kun med en valgt størrelse på lager
 sizesEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;size=b.textContent;
   sizesEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));updateBuy();});
+document.getElementById("applePay").onclick=()=>{msg.classList.add("is-info");msg.textContent=`Apple Pay would open here — EU ${size}, ${colourName(curSlug).toLowerCase()}.`;};
 add.onclick=()=>{if(!size){msg.classList.remove("is-info");msg.textContent="Please choose a size";sizesEl.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:260});return;}
   if(soldOut()){openNotify();return;}
   cart++;document.getElementById("cartCount").textContent=cart;add.textContent="Added ✓";setTimeout(updateBuy,1400);};
