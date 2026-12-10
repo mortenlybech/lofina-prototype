@@ -289,34 +289,31 @@
   .news small{display:block;margin-top:10px;color:var(--mute);font-size:12px}
   @media (max-width:860px){.news{grid-template-columns:1fr}}
 
-  /* ---------- Footer (stil: sonofatailor.com) ---------- */
-  footer{background:#000;color:#fff;font-size:12px}
+  /* ---------- Footer: hvid og enkel (stil: fairdim.com) — små overskrifter, rolige links, stort ordmærke nederst ---------- */
+  footer{background:#fff;color:var(--ink);font-size:13px;border-top:1px solid var(--stone)}
   .ft{padding:0 var(--pad)}
-  .ft__news{display:flex;justify-content:space-between;align-items:center;gap:32px;padding:44px 0 36px;border-bottom:1px solid #2b2b2b}
-  .ft__news h2{font-family:var(--serif);font-weight:300;font-size:clamp(40px,5.2vw,80px);line-height:1;letter-spacing:-.01em}
-  .ft__form{display:flex;align-items:center;width:min(380px,100%);height:46px;background:#fff;padding:0 6px 0 16px}
-  .ft__form input{flex:1;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);outline:none;height:100%}
-  .ft__form button{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 10px}
-  .ft__thanks{color:var(--ink);font-size:13px}
-  .ft__row{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:28px 0;border-bottom:1px solid #2b2b2b}
-  .ft__promise p{color:#b9b4ac;font-size:13px;line-height:1.5}
-  .ft__promise b{display:block;color:#fff;font-family:var(--serif);font-weight:300;font-size:22px;margin-bottom:4px}
-  .ft__links{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding:40px 0 48px}
-  footer h5{color:#8f897f;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;margin-bottom:18px}
-  footer li{list-style:none;margin-bottom:9px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-  .ft__contact li{text-transform:none;letter-spacing:.02em;line-height:1.5;color:#d9d4cc}
-  footer a{transition:color .2s}
-  footer a:hover{color:#8f897f}
-  .ft__mark{padding:8px 0 20px}
-  .ft__mark img{display:block;width:100%;height:auto}
-  .ft__bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:18px 0 24px;border-top:1px solid #2b2b2b;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8f897f}
-  .ft__bottom > span:last-child{text-align:right}
-  .ft__social{display:flex;gap:22px}
+  .ft__links{display:grid;grid-template-columns:repeat(4,1fr) minmax(240px,1.3fr);gap:32px;padding:56px 0 64px}
+  footer h5{color:var(--mute);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;margin-bottom:16px}
+  footer li{list-style:none;margin-bottom:8px;font-size:13px;letter-spacing:.01em}
+  .ft__contact li{line-height:1.5}
+  /* samme hover som i dropdown-menuen: en streg der tegnes ind under teksten */
+  footer a{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;transition:background-size .7s cubic-bezier(.19,1,.22,1)}
+  footer a:hover,footer a:focus-visible{background-size:100% 1px}
+  .ft__news p{color:var(--mute);line-height:1.5;margin-bottom:14px}
+  .ft__form{display:flex;align-items:center;height:40px;border-bottom:1px solid var(--ink)}
+  .ft__form input{flex:1;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);outline:none;height:100%;padding:0}
+  .ft__form button{font-size:12px;color:var(--ink);padding:0 0 0 10px}
+  .ft__thanks{font-size:13px}
+  .ft__bottom{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;align-items:end;gap:24px;padding:0 0 28px}
+  .ft__mark img{display:block;width:100%;height:auto;filter:brightness(0)}
+  .ft__legal{font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.6;color:var(--ink)}
+  .ft__legal a{color:var(--mute)}
+  .ft__year{font-size:11px;letter-spacing:.06em}
   @media (max-width:860px){
-    .ft__news{flex-direction:column;align-items:flex-start}
-    .ft__row{grid-template-columns:1fr;gap:18px}
-    .ft__links{grid-template-columns:1fr 1fr}
-    .ft__bottom{grid-template-columns:1fr;text-align:left}.ft__bottom > span:last-child{text-align:left}
+    .ft__links{grid-template-columns:1fr 1fr;gap:28px 20px;padding:40px 0 44px}
+    .ft__news{grid-column:1/-1}
+    .ft__bottom{grid-template-columns:1fr auto;gap:14px}
+    .ft__mark{grid-column:1/-1}
   }
 
   /* ---------- Reveal ---------- */
@@ -376,10 +373,8 @@
   body.plp header:not(:hover):not(:focus-within):not(.open) .cart span{background:#fff;color:#000}
 
   /* Parallax-footer (som axelarigato.com): siden glider op og afslører footeren, der ligger fast bagved */
-  main{position:relative;z-index:1;background:var(--paper)}
-  footer{position:sticky;bottom:0;z-index:0}
-  footer .ft{will-change:transform}
-  footer.tall{position:relative} /* højere end skærmen: ingen sticky, ellers kan toppen ikke ses */
+  main{position:relative;z-index:1;background:var(--paper);padding-bottom:clamp(80px,9vw,140px)} /* luft fra indholdet ned til footeren */
+  footer{position:relative;z-index:0} /* ingen parallax: footeren ligger blot under indholdet */
   ::placeholder{color:var(--mute);opacity:1}
   /* Knaptekst i samme stil som "Learn more": lille versal, let vægt, let spærret */
   body .btn,body .buy .add,body .sticky-buy .add,body .btn-outline,body .drawer__foot button,body .locale__confirm,body .quick{font-size:11px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;text-shadow:none}
@@ -630,11 +625,15 @@
 
   .colour-head{margin:22px 0 8px}
   .colour-head b{font-weight:400;text-transform:none;letter-spacing:.02em;color:var(--mute)}
-  .swatch-row{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .swatch-row{display:flex;gap:0;flex-wrap:wrap;align-items:center;width:max-content;max-width:100%} /* farvebilleder uden mellemrum: ét sammenhængende felt */
+  body.bg-grey .swatch-row{background:var(--img-bg)}
   .sw{width:64px;aspect-ratio:3/4;padding:0;background:#fff;border:1px solid transparent;display:block;overflow:hidden;transition:border-color .2s}
   body.bg-grey .sw{background:var(--img-bg)}
   body.bg-grey .sw img{mix-blend-mode:multiply}
-  .sw[aria-current]{border-color:var(--ink)}
+  .sw{position:relative}
+  .sw + .sw{margin-left:-1px} /* kanterne ligger oven i hinanden: aldrig to streger ved siden af hinanden */
+  .sw:hover{z-index:1}
+  .sw[aria-current]{border-color:var(--ink);z-index:2}
   @media (hover:hover){.sw:hover{border-color:var(--mute)}}
   .sw img{width:100%;height:100%;object-fit:cover}
   /* Notify me */
@@ -715,7 +714,7 @@
   .ww__add{margin-top:10px;width:100%;height:42px;background:var(--ink);color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
   .ww__add:disabled{background:#d6d6d6;cursor:default}
   @media (max-width:600px){.ww__list{padding:4px 20px 32px}.ww__item{grid-template-columns:96px 1fr}.ww-btn{right:10px;bottom:10px;font-size:11px}}
-  .cp-bg{position:fixed;inset:0;z-index:90;background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s linear .35s}
+  .cp-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s linear .35s}
   .cp{position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(560px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .55s cubic-bezier(.19,1,.22,1);box-shadow:-20px 0 60px rgba(0,0,0,.06)}
   body.cp-open .cp-bg{opacity:1;visibility:visible;transition:opacity .35s}
   body.cp-open .cp{transform:none}
@@ -802,7 +801,7 @@
     .sticky-buy{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;gap:12px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));background:#fff;transform:translateY(100%);transition:transform .4s cubic-bezier(.19,1,.22,1)}
     .sticky-buy.is-visible{transform:none}
     .sticky-buy__info{flex:1;min-width:0;display:flex;flex-direction:column;font-size:11px;line-height:1.35}
-    .sticky-buy__info b{font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sticky-buy__info b{font-weight:400;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .sticky-buy__info span{color:var(--mute)}
     .sticky-buy .add{height:48px;padding:0 34px;background:var(--ink);color:#fff;flex:none;transition:opacity .2s} /* samme som de andre knapper */
   }
@@ -999,13 +998,6 @@
   <section class="lastviewed" id="lastViewed" hidden><h2>Last viewed</h2><div class="lv__row"></div></section>
 
 
-  <!-- USP -->
-  <section class="usp">
-    <div><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h11v9H4zM15 10h3.5L21 13v3h-6"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/></svg><span><h4>Delivery</h4><p>Fast delivery in Denmark and worldwide</p></span></div>
-    <div><svg class="icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span><h4>Returns</h4><p>See our terms of sale and delivery</p></span></div>
-    <div><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><h4>Appointments</h4><p>Personal styling in store</p></span></div>
-    <div><svg class="icon" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span><h4>Customer service</h4><p>(+45) 61 55 00 35</p></span></div>
-  </section>
 </main>
 
 <!-- Mobil: sticky "Add to bag", når den rigtige knap er ude af syne -->
@@ -1052,20 +1044,8 @@
 </aside>
 
 <footer>
-  <!-- Footer i stil med sonofatailor.com: stor serif-overskrift, tynde linjer, små versal-links og et kæmpe ordmærke -->
+  <!-- Footer i stil med fairdim.com: hvid, små overskrifter, enkle links og et stort ordmærke nederst -->
   <div class="ft">
-    <div class="ft__news">
-      <h2>Stay up to date</h2>
-      <form class="ft__form" onsubmit="event.preventDefault();this.innerHTML='<p class=&quot;ft__thanks&quot;>Thank you — you are now subscribed.</p>'">
-        <input type="email" required placeholder="Your email address" aria-label="Email">
-        <button type="submit">Submit</button>
-      </form>
-    </div>
-    <div class="ft__row ft__promise">
-      <p><b>Exceptional quality</b>Made in Italy in soft leather and suede.</p>
-      <p><b>Surprisingly unheavy</b>Light soles made to be worn all day.</p>
-      <p><b>Personal styling</b>Book an appointment in store.</p>
-    </div>
     <div class="ft__links">
       <div><h5>Shop</h5><ul>
         <li><a href="boots.html">New in</a></li>
@@ -1073,9 +1053,9 @@
         <li><a href="blouses-shirts.html">Clothing</a></li>
         <li><a href="boots.html">Accessories</a></li>
         <li><a href="boots.html">Sale</a></li></ul></div>
-      <div><h5>Customer service</h5><ul>
+      <div><h5>Customer care</h5><ul>
         <li><a href="#">Terms of sale and delivery</a></li>
-        <li><a href="#">Withdrawal form</a></li>
+        <li><a href="#">Returns</a></li>
         <li><a href="#">Warranty</a></li>
         <li><a href="#">Care</a></li>
         <li><a href="#">FAQ</a></li>
@@ -1084,18 +1064,23 @@
         <li><a href="#">About Lofina</a></li>
         <li><a href="#">Our stores</a></li>
         <li><a href="#">Book an appointment</a></li>
-        <li><a href="#">B2B login</a></li>
-        <li><a href="#">Wholesale</a></li></ul></div>
-      <div><h5>Contact</h5><ul class="ft__contact">
-        <li>Shoebox A/S<br>Højgaardsvej 11<br>8300 Odder, Denmark</li>
-        <li><a href="#">(+45) 61 55 00 35</a></li>
-        <li><a href="#">info@lofina.dk</a></li></ul></div>
+        <li><a href="#">B2B login</a></li></ul></div>
+      <div><h5>Follow us</h5><ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">Pinterest</a></li></ul></div>
+      <div class="ft__news"><h5>Newsletter</h5>
+        <p>News, launches and offers — straight to your inbox.</p>
+        <form class="ft__form" onsubmit="event.preventDefault();this.innerHTML='<p class=&quot;ft__thanks&quot;>Thank you — you are now subscribed.</p>'">
+          <input type="email" required placeholder="Your email address" aria-label="Email">
+          <button type="submit">Sign up</button>
+        </form>
+      </div>
     </div>
-    <div class="ft__mark" aria-hidden="true"><img src="https://www.lofina.com/files/image/logo-white_2.svg" alt=""></div>
     <div class="ft__bottom">
-      <span>© 2026 Lofina · Shoebox A/S</span>
-      <span class="ft__social"><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">Pinterest</a></span>
-      <span><a href="#">Privacy policy</a> · <a href="#">Cookies</a></span>
+      <div class="ft__mark" aria-hidden="true"><img src="https://www.lofina.com/files/image/logo-white_2.svg" alt=""></div>
+      <div class="ft__legal">© Lofina · Shoebox A/S<br><a href="#">Privacy policy</a> · <a href="#">Cookies</a></div>
+      <div class="ft__year">2026</div>
     </div>
   </div>
 </footer>
@@ -1167,14 +1152,6 @@ document.addEventListener("click",e=>{const b=e.target.closest(".pcard__col");if
   document.getElementById("localeConfirm").onclick=()=>{localStorage.setItem("lofinaLocale",JSON.stringify({country:c.value,lang:l.value}));close()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("locale-open"))close()});
 })();
-
-// parallax-footer: indholdet i footeren glider lidt langsommere ind, mens siden afslører den
-(()=>{const f=document.querySelector("footer");if(!f||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const inner=[f.querySelector(".ft")];
-  const upd=()=>{const m=document.querySelector("main").getBoundingClientRect().bottom,vh=innerHeight,h=f.offsetHeight;f.classList.toggle("tall",h>vh);if(h>vh){inner.forEach(el=>el.style.transform="");return;}
-    const p=Math.min(1,Math.max(0,(vh-m)/h)); // 0 = footer skjult, 1 = helt afsløret
-    inner.forEach(el=>el&&(el.style.transform=`translateY(${(1-p)*-12}%)`));};
-  addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);upd();})();
 
 // "Craftsmanship" under "Om Lofina": glider langsomt sidelæns, så hele ordet kommer forbi, mens man scroller
 (()=>{const w=document.querySelector(".story__word span");if(!w||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
